@@ -27,11 +27,11 @@ self.addEventListener('activate', event => event.waitUntil(self.clients.claim())
 async function serve(request, response) {
   try {
     const { pathname } = new URL(request.url, 'http://localhost')
-    const path = pathname === '/' ? 'index.html' : pathname.slice(1)
+    const path = pathname.slice(1) + (pathname.endsWith('/') ? 'index.html' : '')
     const type = types[extname(path)]
-    if (!type || !/^(?:(?:src|assets|vendor|icons|banners)\/)?[\w.-]+$/.test(path)) throw Error()
-    const content = path === 'sw.js' && process.argv.includes('--dev') ? devWorker : await readFile(path)
-    response.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' })
+    if (!type || !/^(?:(?:src(?:\/(?:lib|map|editor))?|assets|vendor|icons|banners|[a-z]{2})\/)?(?:amp\/)?[\w.-]+$/.test(path)) throw Error()
+    const content = path === 'sw.js' && process.argv.includes('--dev') ? devWorker : await readFile('dist/' + path)
+    response.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache', 'Access-Control-Allow-Origin': '*' })
     response.end(content)
   } catch {
     response.writeHead(404).end()
@@ -43,6 +43,7 @@ export function createSiteServer() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--dev')) await import('./build.mjs')
   const port = Number(process.env.PORT ?? 47823)
   createSiteServer().listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + port))
 }

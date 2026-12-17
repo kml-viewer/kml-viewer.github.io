@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -42,6 +43,11 @@ jobs:
         run: |
           pnpm vendor
           git diff --exit-code -- vendor
+      - name: Build and check the published site
+        run: |
+          pnpm build
+          pnpm check:site
+          pnpm validate:amp
       - name: Match each runner to its browser image
         id: versions
         run: echo "matrix=$(node tests/runners/run.mjs --matrix)" >> "$GITHUB_OUTPUT"
@@ -49,15 +55,19 @@ jobs:
       # site too so that the parallel jobs can skip checkout and installation.
       - name: Pack the site and test dependencies
         run: |
-          tar -czf e2e.tar.gz node_modules tests tools src assets vendor icons banners \
-            package.json playwright.config.mjs index.html sw.js robots.txt \
-            manifest.webmanifest sitemap.xml og.png
+          tar -czf e2e.tar.gz node_modules tests tools dist package.json playwright.config.mjs
       - uses: actions/upload-artifact@v7
         with:
           name: browser-tests
           path: e2e.tar.gz
           compression-level: 0
           retention-days: 1
+
+      - name: Package the checked site for Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
 
   browser:
     needs: prepare
@@ -84,3 +94,19 @@ jobs:
         run: |
           tar -xzf e2e.tar.gz
           node tests/runners/run.mjs "$TARGET"
+
+  deploy:
+    name: Publish the tested site
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [prepare, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

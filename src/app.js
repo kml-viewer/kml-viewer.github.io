@@ -1,7 +1,15 @@
-import { readFile } from './kml.js'
+import { readFile } from './lib/kml.js'
 import { banners, emailParts } from './sponsors.js'
+import { editPlacemark } from './editor/placemark.js'
+import { t } from './lib/i18n.js'
+import { setupSearch } from './map/search.js'
+import { setupGallery } from './map/gallery.js'
+import { fetchDocument, downloadKml } from './lib/files.js'
 
 const $ = selector => document.querySelector(selector)
+if (window.top !== window && new URLSearchParams(location.search).has('embed')) {
+  document.body.classList.add('embedded')
+}
 const picker = $('#picker')
 const provider = $('#provider')
 const preference = $('#preference')
@@ -10,6 +18,10 @@ const results = $('#results')
 let viewer
 let features = []
 let request = 0
+let fetching
+let original = ''
+let current = ''
+let dirty = false
 
 function notify(text = '') {
   $('#notice span').textContent = text
@@ -21,42 +33,126 @@ function showViewer(visible) {
   document.body.classList.toggle('viewing', visible)
   $('#landing').hidden = visible
   $('#viewer').hidden = !visible
-  $('.new').hidden = !visible
   search.value = ''
   results.replaceChildren()
   toggleList(false)
+  gallery.close()
+  resetSearch()
   window.scrollTo({ top: 0, behavior: 'instant' })
 }
 
-async function openFile(file) {
-  const id = ++request
-  notify('Opening file…')
-  try {
-    if (!file) {
-      const response = await fetch('/assets/istanbul.kml')
-      if (!response.ok) throw Error('The sample is unavailable. Please choose a local file.')
-      file = new File([await response.blob()], 'istanbul.kml')
+function showDocument(data, createMap, name) {
+  viewer?.destroy()
+  viewer = null
+  showViewer(true)
+  features = data.features
+  current = data.xml
+  $('#filename').textContent = name
+  const n = features.length
+  $('#count').textContent = t.lang === 'en' ? n + (n === 1 ? ' feature' : ' features') : t.features + ' · ' + n
+  viewer = createMap(features, provider.value, index => {
+    cancelLoading()
+    editPlacemark(current, index, applyChanges)
+  })
+  $('#features').focus({ preventScroll: true })
+  notify(data.skipped ? t.skipped + ' ' + data.skipped : '')
+}
+
+function canReplace() {
+  return !dirty || window.confirm(t.discard)
+}
+
+function chooseEntry(names) {
+  const dialog = $('#archive')
+  const select = dialog.querySelector('select')
+  for (const name of names) select.add(new Option(name, name))
+  dialog.returnValue = ''
+  return new Promise(resolve => {
+    dialog.onclose = () => {
+      resolve(dialog.returnValue === 'open' ? select.selectedIndex : null)
+      select.replaceChildren()
+      dialog.onclose = null
     }
-    const data = await readFile(file)
-    const { createMap } = await import('./map.js')
+    dialog.querySelector('.primary').onclick = () => dialog.close('open')
+    dialog.showModal()
+  })
+}
+
+async function openFile(file, url) {
+  if (!canReplace()) return
+  fetching?.abort()
+  fetching = new AbortController()
+  const id = ++request
+  notify(t.loading)
+  try {
+    if (!file) file = await fetchDocument(url, fetching.signal)
     if (id !== request) return
-    viewer?.destroy()
-    viewer = null
-    showViewer(true)
-    features = data.features
-    $('#filename').textContent = file.name
-    $('#count').textContent = features.length + (features.length === 1 ? ' feature' : ' features')
-    viewer = createMap(features, provider.value)
-    $('#features').focus({ preventScroll: true })
-    notify(data.skipped ? 'Skipped ' + data.skipped + ' invalid or unsupported items.' : '')
+    const data = await readFile(file, chooseEntry)
+    if (id !== request) return
+    if (!data) return notify()
+    const { createMap } = await import('./map/map.js')
+    if (id !== request) return
+    showDocument(data, createMap, data.entry?.split(/[\\/]/).pop() || file.name)
+    original = current
+    setDirty(false)
   } catch (error) {
     if (id !== request) return
     if (!viewer) showViewer(false)
-    notify(error.message || 'Could not open this file. Try a different KML or KMZ file.')
+    notify(error.message || t.error)
   }
 }
 
+function setDirty(value) {
+  dirty = value
+  $('#filename').classList.toggle('dirty', dirty)
+  window.onbeforeunload = dirty ? event => {
+    event.preventDefault()
+    event.returnValue = ''
+  } : null
+}
+
+function cancelLoading() {
+  request++
+  fetching?.abort()
+  notify()
+}
+$('#edit').onclick = async () => {
+  cancelLoading()
+  const id = request
+  const { editTable } = await import('./editor/table.js')
+  if (id === request) editTable(current, original, features, provider.value, applyChanges)
+}
+async function applyChanges(data) {
+  const { createMap } = await import('./map/map.js')
+  showDocument(data, createMap, $('#filename').textContent)
+  setDirty(current !== original)
+}
+$('#download').onclick = () => {
+  downloadKml(current, $('#filename').textContent)
+  setDirty(false)
+}
+
+const remote = $('#remote')
+$('#from-url').onclick = $('#map-url').onclick = () => remote.showModal()
+$('#remote form').onsubmit = event => {
+  event.preventDefault()
+  const url = $('#remote input').value.trim()
+  remote.close()
+  openFile(null, url)
+}
+remote.onclose = () => { $('#remote input').value = '' }
+$('#languages').onchange = event => {
+  if (canReplace()) {
+    setDirty(false)
+    location.assign(event.target.value)
+  } else event.target.value = location.pathname
+}
+
 function closeFile() {
+  if (!canReplace()) return
+  fetching?.abort()
+  original = current = ''
+  setDirty(false)
   request++
   viewer?.destroy()
   viewer = null
@@ -90,7 +186,8 @@ window.addEventListener('dragleave', event => {
 window.addEventListener('drop', event => {
   event.preventDefault()
   overlay.hidden = true
-  if (event.dataTransfer.files.length !== 1) return notify('Drop one KML or KMZ file at a time.')
+  if ($('dialog[open]')) return
+  if (event.dataTransfer.files.length !== 1) return notify(t.fileType)
   openFile(event.dataTransfer.files[0])
 })
 
@@ -124,7 +221,7 @@ function renderList() {
     }
     if (index < features.length) {
       const next = document.createElement('button')
-      next.textContent = 'Show more'
+      next.textContent = t.more
       next.onclick = () => {
         next.remove()
         more()
@@ -133,7 +230,7 @@ function renderList() {
     }
   }
   more()
-  if (!results.childElementCount) results.textContent = 'No matching features.'
+  if (!results.childElementCount) results.textContent = t.empty
 }
 function toggleList(open) {
   $('#features').setAttribute('aria-expanded', String(open))
@@ -151,23 +248,56 @@ $('.fit').onclick = () => {
 }
 $('#map').addEventListener('pointerdown', () => toggleList(false))
 document.addEventListener('keydown', event => {
+  if (event.key === '/' && viewer && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      !$('dialog[open]') && !event.target.matches('input,textarea,select')) {
+    event.preventDefault()
+    toggleList(true)
+  }
   if (event.key === 'Escape' && !$('#list-panel').hidden && !$('dialog[open]')) {
     toggleList(false)
     $('#features').focus()
   }
 })
 
-for (const option of provider.options) preference.add(option.cloneNode(true))
-if (!navigator.onLine) provider.value = 'none'
-provider.onchange = () => viewer?.setProvider(provider.value)
-preference.onchange = () => {
-  provider.value = preference.value
-  provider.onchange()
+const gallery = setupGallery(id => viewer?.setProvider(id))
+const resetSearch = setupSearch(place => viewer.locate(place), () => {
+  toggleList(false)
+  gallery.close()
+})
+
+const analytics = $('#analytics')
+function startMetrics() {
+  if (location.hostname !== 'kml-viewer.github.io' || navigator.doNotTrack === '1' ||
+      location.search || location.hash || window.top !== window || $('.umami')) return
+  for (const template of $('#metrics').content.querySelectorAll('script')) {
+    const script = document.createElement('script')
+    for (const { name, value } of template.attributes) script.setAttribute(name, value)
+    script.className = 'umami'
+    script.async = false
+    document.head.append(script)
+  }
 }
+if (localConsent()) startMetrics()
+
 for (const button of document.querySelectorAll('.privacy')) {
   button.onclick = () => {
     preference.value = provider.value
+    analytics.checked = localConsent()
     $('#privacy').showModal()
+  }
+}
+function localConsent() {
+  try { return localStorage.getItem('analytics') === 'allow' } catch { return false }
+}
+$('#privacy-apply').onclick = () => {
+  if (!analytics.checked && $('.umami') && !canReplace()) return
+  if (provider.value !== preference.value) gallery.select(preference.value)
+  $('#privacy').close()
+  try { localStorage.setItem('analytics', analytics.checked ? 'allow' : 'deny') } catch { return }
+  if (analytics.checked) startMetrics()
+  else if ($('.umami')) {
+    setDirty(false)
+    location.reload()
   }
 }
 
@@ -211,7 +341,7 @@ $('.theme').onclick = () => {
   } catch { /* Keep this tab's selection. */ }
 }
 
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && window.top === window) {
   navigator.serviceWorker.register('/sw.js').catch(() => {
     console.warn('Offline access is unavailable.')
   })
@@ -222,7 +352,7 @@ if ('launchQueue' in window) {
       try {
         await openFile(await launch.files[0].getFile())
       } catch {
-        notify('File access denied. Choose the file from your device.')
+        notify(t.error)
       }
     }
   })

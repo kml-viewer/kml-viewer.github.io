@@ -1,0 +1,40 @@
+<!doctype html>
+<html amp lang="{{lang}}" dir="{{dir}}">
+<head>
+  <meta charset="utf-8">
+  <script async src="https://cdn.ampproject.org/v0.js"></script>
+  <script async custom-element="amp-iframe" src="https://cdn.ampproject.org/v0/amp-iframe-0.1.js"></script>
+  <title>{{title}} – KML &amp; KMZ</title>
+  <link rel="canonical" href="{{canonical}}">
+  {{ampAlternates}}
+  <meta name="description" content="{{summary}}">
+  <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
+  <script type="application/ld+json">{{structured}}</script>
+  <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
+  <style amp-custom>
+    body{font:16px/1.55 system-ui,sans-serif;color:#152b2c}
+    main{max-width:860px;margin:auto;padding:20px}
+    h1{line-height:1.15}h2{margin-top:1.8em}
+    a{display:inline-block;background:#08785f;color:white;padding:10px 20px;border-radius:9px;text-decoration:none}
+    amp-iframe{margin:20px 0;border:1px solid #dfebe9;border-radius:14px}
+    [placeholder]{padding:24px;background:#f5faf8}
+  </style>
+</head>
+<body>
+  <main>
+    <amp-img src="{{origin}}assets/logo.png" alt="KML Viewer" width="44" height="44"></amp-img>
+    <h1>{{title}}</h1>
+    <p>{{summary}}</p>
+    <a href="{{canonical}}">{{open}} ↗</a>
+    <amp-iframe height="640" layout="fixed-height" sandbox="allow-scripts allow-forms allow-downloads allow-modals allow-popups" src="{{canonical}}?embed=1" title="{{title}}">
+      <div placeholder>{{loading}}</div>
+    </amp-iframe>
+    <h2>{{how}}</h2>
+    <p>{{explore}} {{saveHint}}</p>
+    <h2>{{what}}</h2><p>{{about}}</p>
+    <h2>{{privacy}}</h2><p>{{local}}. {{privacyText}}</p>
+    <h2>{{offline}}</h2><p>{{offlineText}}</p>
+    <h2>{{url}}</h2><p>{{urlError}}</p>
+  </main>
+</body>
+</html>

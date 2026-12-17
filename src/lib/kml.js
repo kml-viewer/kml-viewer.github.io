@@ -1,43 +1,37 @@
-const maxBytes = 25 * 1024 * 1024
-const tooLarge = 'Choose a file with up to 25 MB of KML data.'
+import { t } from './i18n.js'
 
-export async function readFile(file) {
-  if (!/\.(kml|kmz)$/i.test(file.name)) throw Error('Choose a .kml or .kmz file.')
-  if (!file.size) throw Error('This file is empty.')
-  if (file.size > maxBytes) throw Error(tooLarge)
+import { unpack } from './archive.js'
+export { extractionLimit } from './archive.js'
+
+export async function readFile(file, choose) {
+  if (!/\.(?:kml|kmz|geojson|json|gpx|zip)$/i.test(file.name) || !file.size) throw Error(t.fileType)
+  let type = file.name.split('.').pop().toLowerCase()
   let bytes = new Uint8Array(await file.arrayBuffer())
-  if (/\.kmz$/i.test(file.name)) bytes = await unpack(bytes)
-  const encoding = bytes[0] === 0xff ? 'utf-16le' : bytes[0] === 0xfe ? 'utf-16be' : 'utf-8'
-  return parseKml(new TextDecoder(encoding).decode(bytes))
-}
-
-async function unpack(bytes) {
-  await import('../vendor/fflate.js')
-  const { unzipSync } = window.fflate
-  const entries = []
-  try {
-    // Inspect the directory first. Never expand images or other attachments.
-    unzipSync(bytes, { filter(entry) {
-      if (/\.kml$/i.test(entry.name) && !entry.name.startsWith('__MACOSX/')) entries.push(entry)
-      return false
-    } })
-  } catch {
-    throw Error('This KMZ archive is damaged or unreadable.')
+  let entry
+  if (type === 'kmz' || type === 'zip') {
+    const archive = await unpack(bytes, type === 'kmz', choose)
+    if (!archive) return null
+    type = archive.type
+    bytes = archive.bytes
+    entry = archive.entry
   }
-  const document = entries.find(entry => /^doc\.kml$/i.test(entry.name)) ?? entries[0]
-  if (!document) throw Error('No KML document was found in this KMZ archive.')
-  if (document.originalSize > maxBytes || document.size > maxBytes) throw Error(tooLarge)
-  try {
-    let selected = false
-    const result = unzipSync(bytes, { filter({ name }) {
-      if (selected || name !== document.name) return false
-      selected = true
-      return true
-    } })
-    return result[document.name]
-  } catch {
-    throw Error('Cannot extract the KML document. Try an unencrypted KMZ file.')
+  let text
+  if (type !== 'shp') {
+    const encoding = bytes[0] === 0xff ? 'utf-16le' : bytes[0] === 0xfe ? 'utf-16be' : 'utf-8'
+    text = new TextDecoder(encoding).decode(bytes)
   }
+  if (type !== 'kml') {
+    try {
+      const { convert } = await import('./convert.js')
+      if (type === 'shp') text = (await import('./shapes.js')).shapes(bytes)
+      text = convert(text, type)
+    } catch {
+      throw Error(t.error + ' (' + type.toUpperCase() + ')')
+    }
+  }
+  const data = parseKml(text)
+  if (/\.zip$/i.test(file.name)) data.entry = entry
+  return data
 }
 
 function children(node, name) {
@@ -88,7 +82,7 @@ function geometry(node) {
   }
 }
 
-function collectShapes(placemark) {
+export function collectShapes(placemark) {
   const shapes = []
   let skipped = 0
   const queue = [...placemark.children]
@@ -143,10 +137,10 @@ function properties(placemark) {
 }
 
 export function parseKml(xml) {
-  if (/<!DOCTYPE/i.test(xml)) throw Error('KML files with a DOCTYPE declaration are unsupported.')
+  if (/<!DOCTYPE/i.test(xml)) throw Error(t.invalid + ' (DOCTYPE)')
   const doc = new DOMParser().parseFromString(xml, 'application/xml')
   if (all(doc, 'parsererror').length || doc.documentElement.localName !== 'kml') {
-    throw Error('This is not a valid KML document. Check the XML and try again.')
+    throw Error(t.invalid)
   }
 
   const styles = new Map()
@@ -156,7 +150,7 @@ export function parseKml(xml) {
 
   const features = []
   let skipped = 0
-  for (const placemark of all(doc, 'Placemark')) {
+  for (const [index, placemark] of all(doc, 'Placemark').entries()) {
     const result = collectShapes(placemark)
     skipped += result.skipped
     if (!result.shapes.length) {
@@ -164,6 +158,7 @@ export function parseKml(xml) {
       continue
     }
     features.push({
+      index,
       name: content(placemark, 'name') || 'Placemark ' + (features.length + 1),
       description: content(placemark, 'description'),
       fields: properties(placemark),
@@ -171,6 +166,6 @@ export function parseKml(xml) {
       style: styleFor(placemark, styles),
     })
   }
-  if (!features.length) throw Error('No mappable features found. Choose a file with points, paths or polygons.')
-  return { features, skipped }
+  if (!features.length) throw Error(t.noData)
+  return { features, skipped, xml }
 }

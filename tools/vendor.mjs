@@ -1,6 +1,6 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 
-// Keep the published root usable by GitHub Pages without a build or a CDN.
+// Keep these published assets reproducible from the lockfile.
 const sources = {
   'leaflet.css': 'leaflet/dist/leaflet.css',
   'leaflet.js': 'leaflet/dist/leaflet.js',

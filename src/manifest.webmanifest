@@ -16,7 +16,10 @@
     "action": "/",
     "accept": {
       "application/vnd.google-earth.kml+xml": [".kml"],
-      "application/vnd.google-earth.kmz": [".kmz"]
+      "application/vnd.google-earth.kmz": [".kmz"],
+      "application/geo+json": [".geojson", ".json"],
+      "application/gpx+xml": [".gpx"],
+      "application/zip": [".zip"]
     }
   }],
   "launch_handler": { "client_mode": "navigate-new" }

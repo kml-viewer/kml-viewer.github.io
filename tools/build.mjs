@@ -1,0 +1,131 @@
+import { build } from 'esbuild'
+import { cp, copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { layers } from '../src/map/layers.js'
+
+const origin = 'https://kml-viewer.github.io/'
+const dev = process.argv.includes('--dev')
+const source = name => readFile('src/' + name, 'utf8')
+const emit = (path, body) => writeFile('dist/' + path, body)
+const json = value => JSON.stringify(value).replaceAll('<', '\\u003c')
+const escape = str => str.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+const render = (template, fields) => template.replace(/{{(\w+)}}/g, (_, key) => {
+  if (typeof fields[key] !== 'string') throw Error('Unknown field ' + key)
+  return fields[key]
+})
+
+const files = (await readdir('src/locales')).filter(name => name.endsWith('.json')).sort()
+const locales = await Promise.all(files.map(async file => {
+  const data = JSON.parse(await source('locales/' + file))
+  if (file !== data.lang + '.json' || !/^[a-z]{2}$/.test(data.lang)) throw Error('Invalid language ' + file)
+  const path = data.lang === 'en' ? '/' : '/' + data.lang + '/'
+  const canonical = new URL(path, origin).href
+  const dir = ['ar', 'he', 'fa', 'ur'].includes(data.lang) ? 'rtl' : 'ltr'
+  const region = new Intl.Locale(data.lang).maximize().region
+  return { data, canonical, path, dir, og: data.lang + '_' + region }
+}))
+const english = locales.find(l => l.data.lang === 'en').data
+for (const { data } of locales) {
+  for (const key of Object.keys(english)) {
+    if (!data[key]?.trim() || /�|â€|Ã¢/.test(data[key])) throw Error('Check ' + data.lang + '.' + key)
+  }
+}
+
+const template = await source('index.html')
+const amp = await source('amp.html')
+const manifest = JSON.parse(await source('manifest.webmanifest'))
+const tileHosts = [...new Set(Object.values(layers).flatMap(l =>
+  [l.url, l.withKey, l.overlay, l.labels].filter(Boolean).flatMap(url =>
+    ['a', 'b', 'c'].map(subdomain => new URL(url.replace('{s}', subdomain)).origin))))].join(' ')
+const links = locales.map(({ data, canonical }) => [data.lang, canonical])
+links.push(['x-default', origin])
+const alternate = (tag, suffix = '') => links.map(([lang, url]) =>
+  '<' + tag + ' rel="alternate" hreflang="' + lang + '" href="' + url + suffix + '" />').join('\n  ')
+const alternates = alternate('link')
+const ampAlternates = alternate('link', 'amp/')
+const sitemapLinks = alternate('xhtml:link')
+const entries = locales.map(({ canonical }) =>
+  '  <url>\n    <loc>' + canonical + '</loc>\n    ' + sitemapLinks + '\n  </url>').join('\n')
+
+// Only the generated deployment directory is replaced.
+await rm('dist', { recursive: true, force: true })
+await mkdir('dist')
+for (const dir of ['assets', 'banners', 'vendor', 'icons']) {
+  await cp(dir, 'dist/' + dir, { recursive: true })
+}
+await copyFile('og.png', 'dist/og.png')
+// Collect license notices for the packages actually included in browser bundles.
+async function copyLicenses(inputs) {
+  const roots = new Map()
+  for (const input of Object.keys(inputs)) {
+    const match = input.replaceAll('\\', '/').match(/^(.*node_modules\/)((?:@[^/]+\/)?[^/]+)\//)
+    if (match) roots.set(match[2], match[1] + match[2])
+  }
+  for (const [pkg, root] of roots) {
+    const name = (await readdir(root)).find(f => /^licen[sc]e(\.(md|txt))?$/i.test(f))
+    if (!name) throw Error('Missing license for ' + pkg)
+    await copyFile(root + '/' + name, 'dist/vendor/' + pkg.replace('/', '-') + '.LICENSE.txt')
+  }
+}
+await emit('robots.txt', render(await source('robots.txt'), { origin }))
+await emit('sitemap.xml', render(await source('sitemap.xml'), { entries }))
+
+for (const { data, canonical, path, dir, og } of locales) {
+  const fields = Object.fromEntries(Object.entries(data).map(([k, value]) => [k, escape(value)]))
+  const structured = json({
+    '@context': 'https://schema.org', '@type': 'WebApplication',
+    name: data.title, url: canonical, inLanguage: data.lang, description: data.summary,
+    applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  })
+  const options = locales.map(l => '<option lang="' + l.data.lang + '" value="' + l.path + '"' +
+    (l.path === path ? ' selected' : '') + '>' + escape(l.data.name) + '</option>').join('')
+  const ogLocales = locales.map(l => '<meta property="og:locale' + (og === l.og ? '' : ':alternate') +
+    '" content="' + l.og + '">').join('\n  ')
+  const names = new Intl.DisplayNames([data.lang], { type: 'region' })
+  const world = names.of('001').replace(/^./u, letter => letter.toLocaleUpperCase(data.lang))
+  const regions = { '001': world, TR: data.lang === 'tr' ? 'Türkiye' : names.of('TR') }
+  const page = { ...fields, dir, origin, path, canonical, tileHosts, structured, options, ogLocales,
+    alternates, ampAlternates, messages: json({ ...data, regions }) }
+  const prefix = path.slice(1)
+  await mkdir('dist/' + prefix + 'amp', { recursive: true })
+  await emit(prefix + 'index.html', render(template, page))
+  await emit(prefix + 'amp/index.html', render(amp, page))
+  await emit(prefix + 'manifest.webmanifest', json({
+    ...manifest, lang: data.lang, dir, start_url: path, name: data.title, description: data.summary,
+    file_handlers: manifest.file_handlers.map(handler => ({ ...handler, action: path })),
+  }))
+}
+
+const options = {
+  target: ['chrome102', 'firefox99', 'safari15.4'], charset: 'utf8', minify: !dev, legalComments: 'inline',
+}
+const modules = (await readdir('src', { recursive: true })).map(f => f.replaceAll('\\', '/'))
+  .filter(f => /\.(js|css)$/.test(f) && f !== 'sw.js').sort()
+const bundles = ['map/geo.js', 'lib/convert.js', 'lib/shapes.js']
+for (const bundle of [false, true]) {
+  const entryPoints = modules.filter(f => bundles.includes(f) === bundle).map(f => 'src/' + f)
+  const output = await build({ ...options, entryPoints, outbase: 'src', outdir: 'dist/src', format: 'esm', bundle, metafile: bundle })
+  if (bundle) await copyLicenses(output.metafile.inputs)
+}
+// Preserve existing public module URLs for bookmarks and integrations.
+await emit('src/kml.js', "export * from './lib/kml.js'\n")
+await emit('src/map.js', "export * from './map/map.js'\n")
+await build({ ...options, entryPoints: ['vendor/leaflet.css'], outdir: 'dist/vendor' })
+
+const pages = locales.map(l => l.path)
+const assets = [
+  ...modules.map(file => '/src/' + file), '/src/kml.js', '/src/map.js',
+  '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/fflate.js', '/vendor/dm-sans.woff2',
+  '/assets/map.svg', '/assets/streets.svg', '/assets/hills.svg', '/assets/istanbul.kml', '/assets/logo.svg',
+  '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-180.png',
+  ...pages.map(path => path + 'manifest.webmanifest'),
+]
+const hash = createHash('sha256').update(await source('sw.js'))
+for (const file of [...pages, ...assets]) {
+  hash.update(file).update(await readFile('dist' + file + (file.endsWith('/') ? 'index.html' : '')))
+}
+await build({ ...options, entryPoints: ['src/sw.js'], outfile: 'dist/sw.js', define: {
+  CACHE_VERSION: json(hash.digest('hex').slice(0, 16)), APP_ASSETS: json(assets), APP_PAGES: json(pages),
+} })
+console.log('Built ' + pages.length + ' languages and AMP pages in dist/')

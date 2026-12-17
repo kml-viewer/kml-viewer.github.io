@@ -1,0 +1,236 @@
+import { test, expect } from './runners/test.mjs'
+import { strToU8, zipSync } from 'fflate'
+import { readFile } from 'node:fs/promises'
+
+const xml = '<kml xmlns="http://www.opengis.net/kml/2.2"><Document><Folder>' +
+  '<Placemark><name>Private</name><Point><coordinates>30,40,7</coordinates></Point></Placemark>' +
+  '</Folder></Document></kml>'
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { delete Navigator.prototype.serviceWorker })
+  await page.route('https://**/*', route => route.fulfill({
+    contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
+  }))
+  await page.goto('/')
+  await page.locator('#drop .privacy').click()
+  await page.locator('#preference').selectOption('none')
+  await page.locator('#privacy-apply').click()
+})
+
+test('imports a public HTTPS KMZ and keeps the previous view on URL errors', async ({ page }) => {
+  const endpoint = 'https://example.org/route?token=not-for-analytics'
+  const requests = []
+  await page.route(endpoint, route => {
+    requests.push(route.request().headers())
+    return route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      contentType: 'application/octet-stream', body: Buffer.from(zipSync({ 'doc.kml': strToU8(xml) })),
+    })
+  })
+  await page.locator('#from-url').click()
+  await page.locator('#remote input').fill(endpoint)
+  await page.locator('#remote button.primary').click()
+  await expect(page.locator('#filename')).toHaveText('doc.kml')
+  expect(requests).toHaveLength(1)
+  expect(requests[0].referer).toBeFalsy()
+  expect(page.url()).not.toContain('token')
+  expect(await page.locator('body').textContent()).not.toContain('not-for-analytics')
+  for (const url of ['http://example.org/file.kml', 'https://a:b@example.org/file.kml', 'https://example.org/blocked']) {
+    await page.route('https://example.org/blocked', route => route.abort())
+    await page.locator('#map-url').click()
+    await page.locator('#remote input').fill(url)
+    await page.locator('#remote button.primary').click()
+    await expect(page.locator('#notice')).toContainText('CORS')
+    await expect(page.locator('#filename')).toHaveText('doc.kml')
+    await expect(page.locator('#map canvas')).toBeVisible()
+  }
+})
+
+test('edits a point, validates the coordinate grid and exports a UTF-8 copy without dropping folders', async ({ page }) => {
+  await page.locator('#picker').setInputFiles({
+    name: 'demo.kml', mimeType: 'application/octet-stream', buffer: Buffer.from(xml),
+  })
+  await page.locator('#features').click()
+  await page.locator('#results button').first().click()
+  await page.locator('.leaflet-popup button').click()
+  await page.locator('#properties [name=titleText]').fill('İzmir & İstanbul')
+  await page.locator('#properties [name=details]').fill('<img src="https://example.org">')
+  await page.locator('#properties [name=position]').fill('44,95')
+  await page.locator('#properties .primary').click()
+  await expect(page.locator('#properties [role=alert]')).toBeVisible()
+  await page.locator('#properties [name=position]').fill('28.5,41,7')
+  await page.locator('#properties .primary').click()
+  await expect(page.locator('#filename')).toHaveClass(/dirty/)
+  await page.locator('#edit').click()
+  const title = page.locator('#edit-rows input')
+  const lat = page.locator('#vertices [aria-label="Lat 1"]')
+  await expect(title).toHaveValue('İzmir & İstanbul')
+  await expect(page.locator('#mini-map canvas')).toBeVisible()
+  await expect(lat).toHaveValue('41')
+  await lat.fill('95')
+  await page.locator('#apply').click()
+  await expect(page.locator('#editor [role=alert]')).toContainText('90°')
+  await page.locator('#reset').click()
+  await expect(title).toHaveValue('Private')
+  await expect(lat).toHaveValue('40')
+  await title.fill('Aydın & İstanbul')
+  await page.locator('#edit-rows textarea').fill('<img src="">')
+  await lat.fill('41.5')
+  await page.locator('#apply').click()
+  await page.locator('#features').click()
+  await expect(page.locator('#results')).toContainText('Aydın & İstanbul')
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), page.locator('#download').click(),
+  ])
+  expect(download.suggestedFilename()).toBe('demo.kml')
+  const result = await readFile(await download.path(), 'utf8')
+  expect(result).toContain('<Folder>')
+  expect(result).toContain('30,41.5,7')
+  expect(result).toContain('Aydın &amp; İstanbul')
+  expect(result).toContain('&lt;img')
+  await expect(page.locator('#filename')).not.toHaveClass(/dirty/)
+})
+
+test('geosearch offers debounced keyboard suggestions and preserves the original features', async ({ page }) => {
+  const queries = []
+  await page.route('https://photon.komoot.io/**', route => {
+    queries.push(new URL(route.request().url()).searchParams.get('q'))
+    return route.fulfill({
+      headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json',
+      body: JSON.stringify({ features: [{ geometry: { coordinates: [27, 38] }, properties: { name: 'İzmir' } }] }),
+    })
+  })
+  await page.locator('#sample').click()
+  const search = page.locator('#geocode input')
+  await search.fill('Iz')
+  await search.fill('Izmir')
+  expect(queries).toEqual([])
+  await expect(page.locator('#places-results button')).toContainText('İzmir')
+  await search.press('ArrowDown')
+  await expect(search).toHaveAttribute('aria-activedescendant', 'place-0')
+  await search.press('Enter')
+  await expect(page.locator('#suggestions')).toBeHidden()
+  expect(queries).toEqual(['Izmir'])
+  await expect(page.locator('.leaflet-popup')).toContainText('İzmir')
+  await expect(page.locator('#count')).toHaveText('6 features')
+  await expect(page.locator('#provider')).toHaveValue('none')
+  await page.locator('.fit').click()
+  await expect(page.locator('.leaflet-popup')).toHaveCount(0)
+})
+
+test('layer gallery uses local previews and İstanbul hexadecimal tile addresses', async ({ page }) => {
+  const outbound = []
+  page.on('request', request => {
+    if (request.url().startsWith('https:')) outbound.push(request.url())
+  })
+  await page.locator('#sample').click()
+  await page.locator('#layers').click()
+  await expect(page.locator('#gallery')).toBeVisible()
+  expect(await page.locator('#cards button').count()).toBeGreaterThan(20)
+  await expect(page.locator('.map-area #gallery [data-region="TR"] button')).toHaveCount(8)
+  await expect(page.locator('#cards h3').first()).toHaveText('World')
+  expect(outbound).toEqual([])
+  await page.locator('[data-layer="istanbul"]').click()
+  await expect(page.locator('.leaflet-tile-loaded').first()).toHaveAttribute('src',
+    /cbssrcache\.ibb\.gov\.tr\/Rehber\/Layers\/_alllayers\/L\d{2}\/R[a-f0-9]{8}\/C[a-f0-9]{8}\.png/)
+  await expect(page.locator('.leaflet-control-attribution')).toContainText('İstanbul Büyükşehir')
+  await page.locator('#layers').click()
+  await page.locator('[data-layer="none"]').click()
+  await expect(page.locator('.leaflet-control-attribution')).toBeEmpty()
+})
+
+test('language navigation serves localized static HTML, RTL and local controls', async ({ page }) => {
+  await page.locator('#languages').selectOption('/tr/')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
+  await expect(page.locator('h1').first()).toContainText('Çevrimiçi')
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://kml-viewer.github.io/tr/')
+  await expect(page.locator('link[rel=amphtml]')).toHaveAttribute('href', 'https://kml-viewer.github.io/tr/amp/')
+  await page.locator('#drop .privacy').click()
+  expect(await page.locator('#analytics').isChecked()).toBe(false)
+  await page.locator('#preference').selectOption('none')
+  await page.locator('#privacy-apply').click()
+  await page.locator('#sample').click()
+  await expect(page.locator('#count')).toContainText('Öğeler')
+  await page.locator('#close').click()
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.locator('#languages').selectOption('/ar/')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320)
+  await expect(page.locator('script[src*="benitaniapp"]')).toHaveCount(0)
+  await expect(page.locator('header .new')).toBeVisible()
+})
+
+test('keyed layers use the matching service and clear credits on removal', async ({ page }) => {
+  await page.route('https://tile.googleapis.com/**', route => {
+    const url = new URL(route.request().url())
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' }
+    if (url.pathname.includes('/2dtiles/')) {
+      return route.fulfill({ headers, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' })
+    }
+    return route.fulfill({
+      headers, contentType: 'application/json',
+      body: JSON.stringify(url.pathname.endsWith('createSession') ? { session: 'demo' } : { copyright: 'Test map credits' }),
+    })
+  })
+  await page.locator('#sample').click()
+  await page.locator('#layers').click()
+  await page.locator('#gallery summary').click()
+  for (const key of ['google', 'hgm', 'yandex', 'carto', 'thunderforest']) {
+    await page.locator('[data-key="' + key + '"]').fill('mock-key')
+  }
+  await page.locator('#apply-keys').click()
+  await page.locator('#layers').click()
+  const attribution = page.locator('.leaflet-control-attribution')
+  for (const [id, url, credit] of [
+    ['hgm-aerial', 'atlas.harita.gov.tr/webservis/ortofoto/', 'HGM Atlas'],
+    ['carto-night', 'basemaps.cartocdn.com/dark_all/', 'CARTO'],
+    ['tf-cycle', 'tile.thunderforest.com/cycle/', 'Thunderforest'],
+    ['yandex', 'tiles.api-maps.yandex.ru/v1/tiles/', 'Yandex'],
+    ['google', 'tile.googleapis.com/v1/2dtiles/', 'Test map credits'],
+  ]) {
+    await page.locator('#layers').click()
+    await page.locator('[data-layer="' + id + '"]').click()
+    await expect(page.locator('.leaflet-tile-loaded[src*="' + url + '"]').first()).toHaveAttribute('src', /mock-key/)
+    await expect(attribution).toContainText(credit)
+    if (id === 'hgm-aerial') await expect(page.locator('img[src*="hgm_ortofoto"]').first()).toBeVisible()
+  }
+  await page.locator('#layers').click()
+  await page.locator('[data-layer=none]').click()
+  await expect(attribution).toBeEmpty()
+  await expect(page.locator('.leaflet-tile')).toHaveCount(0)
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('mock-key')
+})
+
+test('direct Google, Waze, Yandex and traffic layers need no key dialog', async ({ page }) => {
+  await page.locator('#sample').click()
+  for (const [id, url] of [
+    ['google', 'www.google.com/maps/vt?'],
+    ['waze', 'worldtiles1.waze.com/tiles/'],
+    ['yandex', 'core-renderer-tiles.maps.yandex.net/tiles?'],
+    ['yandex-traffic', 'core-jams-rdr-cache.maps.yandex.net/1.1/tiles?'],
+    ['tf-cycle', 'tile.thunderforest.com/cycle/'],
+  ]) {
+    await page.locator('#layers').click()
+    await page.locator('[data-layer="' + id + '"]').click()
+    await expect(page.locator('#gallery')).toBeHidden()
+    await expect(page.locator('.leaflet-tile-loaded[src*="' + url + '"]').first()).toBeVisible()
+  }
+})
+
+test('table edits a line and keeps the polygon ring closed across filters', async ({ page }) => {
+  await page.locator('#sample').click()
+  await page.locator('#edit').click()
+  await expect(page.locator('#geometry')).toContainText('LineString')
+  const first = page.locator('#vertices input').first()
+  await first.fill('29.005')
+  await page.locator('#filter-rows').fill('Park')
+  await expect(page.locator('#geometry')).toContainText('Polygon')
+  await first.fill('28.222')
+  await page.locator('#apply').click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), page.locator('#download').click(),
+  ])
+  const result = await readFile(await download.path(), 'utf8')
+  expect(result).toContain('29.005,')
+  expect(result.split('28.222,')).toHaveLength(3)
+})

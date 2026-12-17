@@ -51,7 +51,8 @@ test('sample, popup, zoom, provider changes, close and reopen', async ({ page })
   await page.locator('#sample').click()
   await expect(page.locator('#count')).toHaveText('6 features')
   // Isolated containers can start in offline mode. Request the mocked layer explicitly.
-  await page.locator('#provider').selectOption('street')
+  await page.locator('#layers').click()
+  await page.locator('[data-layer="street"]').click()
   await expect(page.locator('.leaflet-tile-loaded').first()).toHaveAttribute('src', /tile.openstreetmap.org/)
   await page.locator('#features').click()
   await page.locator('#list-panel input').fill('gulhane')
@@ -64,12 +65,14 @@ test('sample, popup, zoom, provider changes, close and reopen', async ({ page })
   const canvas = page.locator('#map canvas')
   const before = await drawing(canvas)
   expect(before.pixels).toBeGreaterThan(0)
-  await page.locator('#provider').selectOption('terrain')
+  await page.locator('#layers').click()
+  await page.locator('[data-layer="terrain"]').click()
   await expect(page.locator('.leaflet-tile-loaded').first()).toHaveAttribute('src', /tile.opentopomap.org/)
   await expect(page.locator('.leaflet-control-attribution')).toContainText('OpenTopoMap')
   await expect(page.locator('.leaflet-popup')).toBeVisible()
   expect(await drawing(canvas)).toEqual(before)
-  await page.locator('#provider').selectOption('none')
+  await page.locator('#layers').click()
+  await page.locator('[data-layer="none"]').click()
   await expect(page.locator('.leaflet-tile')).toHaveCount(0)
   await expect(page.locator('.leaflet-control-attribution')).toBeEmpty()
   await expect(canvas).toBeVisible()
@@ -93,6 +96,11 @@ test('no basemap, no outbound data, no remote KML resources or active HTML', asy
     place('Private name', '<description>' + markup + '</description>' +
       '<Style><IconStyle><Icon><href>https://example.org/icon.png</href></Icon></IconStyle></Style>' + point))
   await load(page, file(kml, 'private.kml'))
+  await expect(page.locator('#map canvas')).toBeVisible({ timeout: 15000 })
+  await expect(page.locator('#count')).toHaveText('1 feature')
+  await expect(page.locator('#provider')).toHaveValue('none')
+  await expect(page.locator('#map .leaflet-tile')).toHaveCount(0)
+  await expect(page.locator('#map .leaflet-control-attribution')).toBeEmpty()
   await page.locator('#features').click()
   await page.locator('#results button').click()
   await expect(page.locator('.leaflet-popup')).toContainText('<img src=')
@@ -132,7 +140,7 @@ test('invalid input leaves the previous file open', async ({ page }) => {
     [file('<!DOCTYPE kml><kml/>'), 'DOCTYPE'],
     [file(doc(place('Bad point', '<Point><coordinates>5,99</coordinates></Point>'))), 'No mappable'],
     [file('broken', 'bad.kmz'), 'damaged'],
-    [kmz({ 'other.txt': strToU8('no kml') }), 'No KML document'],
+    [kmz({ 'other.txt': strToU8('no kml') }), 'missing a KML document'],
   ]) {
     await load(page, input)
     await expect(page.locator('#notice')).toContainText(message)
@@ -201,28 +209,34 @@ test('nested geometry, polygon holes, style references and schema fields', async
 test('provider failures leave the geometry usable', async ({ page }) => {
   await page.route('https://**/*', route => route.abort())
   await load(page, file(doc(place('Hill'))))
-  await page.locator('#provider').selectOption('street')
+  await page.locator('#layers').click()
+  await page.locator('[data-layer="street"]').click()
   await expect(page.locator('#tile-error')).toBeVisible()
-  await page.locator('#provider').selectOption('none')
+  await page.locator('#layers').click()
+  await page.locator('[data-layer="none"]').click()
   await expect(page.locator('#tile-error')).toBeHidden()
   await page.locator('#features').click()
   await page.locator('#results button').click()
   await expect(page.locator('.leaflet-popup')).toContainText('Hill')
 })
 
-test('limits apply to both the input and the uncompressed KML document', async ({ page }) => {
-  const size = 25 * 1024 * 1024 + 1
-  const message = await page.evaluate(async bytes => {
+test('plain KML can exceed 25 MiB and unsafe KMZ expansion is rejected', async ({ page }) => {
+  const result = await page.evaluate(async () => {
     const { readFile } = await import('/src/kml.js')
-    try {
-      await readFile(new File([new Uint8Array(bytes)], 'large.kml'))
-    } catch (error) {
-      return error.message
-    }
-  }, size)
-  expect(message).toContain('25 MB')
-  await load(page, kmz({ 'doc.kml': new Uint8Array(size) }))
-  await expect(page.locator('#notice')).toContainText('25 MB')
+    const padding = ('<!--' + ' '.repeat(1024 * 1024) + '-->').repeat(26)
+    const data = await readFile(new File(['<kml>', padding,
+      '<Placemark><Point><coordinates>1,2</coordinates></Point></Placemark></kml>'], 'large.kml'))
+    return data.features.length
+  })
+  expect(result).toBe(1)
+  const archive = zipSync({ 'doc.kml': strToU8(doc(place('safe'))) }, { level: 0 })
+  // Declare a giant output in the central directory without allocating it.
+  const directory = archive.length - 22 - 46 - 'doc.kml'.length
+  const view = new DataView(archive.buffer)
+  expect(view.getUint32(directory, true)).toBe(0x02014b50)
+  view.setUint32(directory + 24, 0x20000000, true)
+  await load(page, file(archive, 'large.kmz'))
+  await expect(page.locator('#notice')).toContainText('extraction limit')
   await expect(page.locator('#viewer')).toBeHidden()
 })
 

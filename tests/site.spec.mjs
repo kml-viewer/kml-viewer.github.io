@@ -51,11 +51,16 @@ test('sitemap and robots are readable at the exact submitted URLs', async ({ pag
       return loc[0].textContent.trim()
     })
   }, xml)
-  expect(urls).toEqual([canonical])
+  expect(urls).toContain(canonical)
+  expect(urls.length).toBeGreaterThanOrEqual(35)
+  expect(new Set(urls).size).toBe(urls.length)
+  expect(urls.every(url => url.startsWith(canonical))).toBeTruthy()
   const response = await page.goto(base)
   expect(response.status()).toBe(200)
   expect(response.request().redirectedFrom()).toBeNull()
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', urls[0])
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical)
+  await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', canonical)
+  await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', canonical + 'tr/')
   await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute('content', /\S+/)
 })
 
@@ -76,7 +81,7 @@ test('desktop and phone layouts keep map controls and sponsor placement accessib
     else expect(ad.y).toBeGreaterThan(drop.y + drop.height)
     expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width)
     await page.locator('#sample').click()
-    await expect(page.locator('#viewer')).toBeVisible()
+    await expect(page.locator('#viewer')).toBeVisible({ timeout: 15000 })
     const map = await page.locator('#map').boundingBox()
     const sidebar = await page.locator('aside').boundingBox()
     expect(map.x).toBe(0)
@@ -117,7 +122,7 @@ test('configured banners use local images and the contact is assembled on demand
         {name: 'Bad', image: 'https://example.org/external.png', url: 'javascript:alert(1)'}
       ]`,
   }))
-  await page.route('**/banners/example.png', route => route.fulfill({ path: 'icons/icon-192.png' }))
+  await page.route('**/banners/example.png', route => route.fulfill({ path: 'dist/icons/icon-192.png' }))
   await page.goto('/')
   await expect(page.locator('#banners a')).toHaveCount(1)
   await expect(page.locator('#banners a')).toHaveAttribute('rel', /sponsored/)
@@ -166,12 +171,15 @@ test.describe('offline viewer', () => {
         page.evaluate(() => { location.href = '/?offline' }),
       ])
     }
+    // The picker exists in the HTML before the cached module graph has run.
+    // Wait for the offline application to bind its handlers and choose the layer.
+    await expect(page.locator('#provider')).toHaveValue('none', { timeout: 15000 })
     const xml = '<kml><Placemark><Point><coordinates>30,40</coordinates></Point></Placemark></kml>'
     await page.locator('#picker').setInputFiles({
       name: 'offline.kmz', mimeType: 'application/octet-stream',
       buffer: Buffer.from(zipSync({ 'doc.kml': strToU8(xml) })),
     })
-    await expect(page.locator('#count')).toHaveText('1 feature')
+    await expect(page.locator('#count')).toHaveText('1 feature', { timeout: 15000 })
     await expect(page.locator('#provider')).toHaveValue('none')
     await expect(page.locator('#map canvas')).toBeVisible()
     const urls = await page.evaluate(async () => {
