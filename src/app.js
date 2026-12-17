@@ -284,9 +284,9 @@ for (const { image, url, name } of banners) {
   logo.alt = name
   logo.src = '/banners/' + image
   link.append(logo)
-  $('#banners').append(link)
+  $('#partners').append(link)
 }
-$('.ad').onclick = () => {
+$('.partner-card').onclick = () => {
   if (emailParts.length) {
     const email = emailParts.join('')
     $('#inquire').textContent = email

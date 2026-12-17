@@ -4,7 +4,6 @@
   "importFile": "Import",
   "overlays": "Overlays",
   "acceptAll": "Accept all",
-  "rejectAll": "Reject all",
   "customize": "Customize",
   "usage": "Usage analytics",
   "replay": "Session replay",

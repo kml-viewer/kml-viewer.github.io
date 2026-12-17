@@ -150,11 +150,11 @@
 
     <aside aria-label="{{sponsors}}">
       <h2>{{sponsors}}</h2>
-      <div id="banners"></div>
-      <button class="ad" aria-haspopup="dialog">
+      <div id="partners"></div>
+      <button class="partner-card" aria-haspopup="dialog">
         <svg class="megaphone"><use href="#megaphone"/></svg>
         <strong>{{ad}}</strong>
-        <span class="ad-link">{{advertise}} <svg class="small"><use href="#arrow"/></svg></span>
+        <span class="partner-action">{{advertise}} <svg class="small"><use href="#arrow"/></svg></span>
       </button>
     </aside>
   </div>
@@ -179,7 +179,6 @@
       <p>{{consent}}</p>
       <div class="consent-actions">
         <button class="btn primary" id="consent-accept">{{acceptAll}}</button>
-        <button class="btn" id="consent-reject">{{rejectAll}}</button>
         <button class="text-link privacy" disabled aria-haspopup="dialog">{{customize}}</button>
       </div>
     </div>

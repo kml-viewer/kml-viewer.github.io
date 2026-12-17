@@ -48,7 +48,7 @@ export function setupConsent(gallery, canReload, beforeReload) {
   }
 
   $('#consent-accept').onclick = () => save('allow')
-  $('#consent-reject').onclick = $('#consent-close').onclick = () => save('deny')
+  $('#consent-close').onclick = () => save('deny')
   usage.onchange = () => {
     replay.disabled = !usage.checked
     if (!usage.checked) replay.checked = false

@@ -4,7 +4,6 @@
   "importFile": "Importer",
   "overlays": "Calques superposés",
   "acceptAll": "Tout accepter",
-  "rejectAll": "Tout refuser",
   "customize": "Personnaliser",
   "usage": "Statistiques d’utilisation",
   "replay": "Enregistrement de session",

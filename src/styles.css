@@ -117,17 +117,17 @@ details p { margin: -5px 0 18px; max-width: 80ch; }
 aside { padding: 42px var(--gutter); border-left: 1px solid var(--line); }
 aside h2 { display: flex; align-items: center; gap: 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--body); }
 aside h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.ad, #banners a { display: block; width: 100%; margin-top: 18px; border-radius: 14px; overflow: hidden; }
-#banners img { display: block; width: 100%; }
-.ad {
+.partner-card, #partners a { display: block; width: 100%; margin-top: 18px; border-radius: 14px; overflow: hidden; }
+#partners img { display: block; width: 100%; }
+.partner-card {
   padding: 30px 16px clamp(90px, 7.7vw, 112px);
   background: var(--faint) url(/assets/hills.svg) center bottom / 100% auto no-repeat;
   border: 1px solid var(--line); font-size: 14px; line-height: 1.55; color: var(--body);
 }
-.ad:hover { border-color: var(--accent); }
-.ad svg.megaphone { width: 30px; height: 30px; color: var(--accent); stroke-width: 1.6; transform: rotate(-12deg); }
-.ad strong { display: block; font-size: 20px; margin: 12px 0 8px; color: var(--ink); }
-.ad-link { display: flex; justify-content: center; align-items: center; gap: 5px; font-weight: 700; margin-top: 17px; color: var(--accent); }
+.partner-card:hover { border-color: var(--accent); }
+.partner-card svg.megaphone { width: 30px; height: 30px; color: var(--accent); stroke-width: 1.6; transform: rotate(-12deg); }
+.partner-card strong { display: block; font-size: 20px; margin: 12px 0 8px; color: var(--ink); }
+.partner-action { display: flex; justify-content: center; align-items: center; gap: 5px; font-weight: 700; margin-top: 17px; color: var(--accent); }
 footer { gap: 26px; border-top: 1px solid var(--line); padding: 12px var(--gutter); font-size: 13px; color: var(--body); }
 footer span { margin-inline-end: auto; }
 footer a { gap: 5px; }
@@ -216,11 +216,11 @@ body.viewing main { display: flex; flex-direction: column; padding: 0; }
   .layout { display: block; }
   main { padding-block: 34px 0; }
   aside { padding-block: 36px; border: none; }
-  .ad, #banners a { max-width: 340px; }
-  .ad { padding: 20px 90px 22px 16px; background-size: 105px auto; background-position: right bottom; text-align: left; }
-  .ad-link { justify-content: flex-start; margin-top: 10px; }
-  .ad svg.megaphone { float: right; margin: 10px -60px 0 0; }
-  .ad strong { margin-top: 0; }
+  .partner-card, #partners a { max-width: 340px; }
+  .partner-card { padding: 20px 90px 22px 16px; background-size: 105px auto; background-position: right bottom; text-align: left; }
+  .partner-action { justify-content: flex-start; margin-top: 10px; }
+  .partner-card svg.megaphone { float: right; margin: 10px -60px 0 0; }
+  .partner-card strong { margin-top: 0; }
   .viewing aside { padding-top: 24px; }
 }
 @media (max-width: 680px) {
@@ -363,6 +363,7 @@ dialog [role=alert] { color: #c24735; }
 .consent label:hover { background: var(--faint); }
 .consent input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; flex-shrink: 0; }
 .viewing #consent-banner { display: none; }
+body:has(#privacy[open]) #consent-banner { display: none; }
 @media (max-width: 600px) {
   #consent-banner { padding: 14px; }
   #consent-banner img { display: none; }
@@ -403,7 +404,7 @@ dialog [role=alert] { color: #c24735; }
 [dir=rtl] main, [dir=rtl] aside { direction: rtl; }
 [dir=rtl] #list-panel { left: auto; right: 12px; }
 [dir=rtl] #how li { border: none; }
-[dir=rtl] #results button, [dir=rtl] .ad { text-align: right; }
+[dir=rtl] #results button, [dir=rtl] .partner-card { text-align: right; }
 [dir=rtl] .leaflet-control-container { direction: ltr; }
 @media (max-width: 1020px) {
   nav .learn { display: none; }
@@ -415,7 +416,7 @@ dialog [role=alert] { color: #c24735; }
   .toolbar .btn { padding-inline: 9px; }
   .toolbar .btn span, .toolbar > svg { display: none; }
   .brand { font-size: 17px; }
-  #landing, .ad { overflow-wrap: anywhere; }
+  #landing, .partner-card { overflow-wrap: anywhere; }
   #faq summary { gap: 8px; }
   #faq summary::after { flex: none; }
   #filename { font-size: 15px; }
