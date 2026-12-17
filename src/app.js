@@ -66,14 +66,21 @@ function chooseEntry(names) {
   const dialog = $('#archive')
   const select = dialog.querySelector('select')
   for (const name of names) select.add(new Option(name, name))
-  dialog.returnValue = ''
   return new Promise(resolve => {
-    dialog.onclose = () => {
-      resolve(dialog.returnValue === 'open' ? select.selectedIndex : null)
+    // Clean up synchronously. A queued close event from the previous ZIP can
+    // otherwise clear the next archive's options on a rapid second import.
+    function finish(index) {
       select.replaceChildren()
-      dialog.onclose = null
+      dialog.oncancel = dialog.querySelector('.dismiss').onclick = dialog.querySelector('.primary').onclick = null
+      dialog.close()
+      resolve(index)
     }
-    dialog.querySelector('.primary').onclick = () => dialog.close('open')
+    dialog.oncancel = event => {
+      event.preventDefault()
+      finish(null)
+    }
+    dialog.querySelector('.dismiss').onclick = () => finish(null)
+    dialog.querySelector('.primary').onclick = () => finish(select.selectedIndex)
     dialog.showModal()
   })
 }

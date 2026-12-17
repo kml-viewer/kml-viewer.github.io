@@ -87,9 +87,12 @@ test('mixed ZIP supports cancel, nested KMZ and selecting a single dataset', asy
   await upload(page, 'trip.zip', files)
   await expect(page.locator('#archive option')).toHaveCount(3)
   await page.locator('#archive .dismiss').click()
+  await expect(page.locator('#archive option')).toHaveCount(0)
   await expect(page.locator('#count')).toHaveText('6 features')
   for (const name of ['dir/trip.GPX', 'point.geojson', 'route.kmz']) {
     await upload(page, 'trip.zip', files)
+    await expect(page.locator('#archive')).toBeVisible()
+    await expect(page.locator('#archive option')).toHaveCount(3)
     await page.locator('#archive select').selectOption(name)
     await page.locator('#archive .primary').click()
     await expect(page.locator('#count')).toHaveText(name.endsWith('GPX') ? '3 features' : '1 feature')
