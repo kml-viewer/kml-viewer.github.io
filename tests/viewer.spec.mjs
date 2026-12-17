@@ -1,0 +1,204 @@
+import { test, expect } from '@playwright/test'
+import { strToU8, zipSync } from 'fflate'
+
+const point = '<Point><coordinates>28.12,41.23,3</coordinates></Point>'
+const doc = body => '<kml xmlns="http://www.opengis.net/kml/2.2"><Document>' + body + '</Document></kml>'
+const place = (name, body = point) => '<Placemark><name>' + name + '</name>' + body + '</Placemark>'
+const file = (content, name = 'local.kml') => ({
+  name, mimeType: 'application/octet-stream', buffer: Buffer.from(content),
+})
+const kmz = entries => file(zipSync(entries), 'local.KMZ')
+
+async function load(page, input) {
+  await page.locator('#picker').setInputFiles(input)
+}
+async function noTiles(page) {
+  await page.locator('#drop .privacy').click()
+  await page.locator('#preference').selectOption('none')
+  await page.getByText('Done', { exact: true }).click()
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://**/*', route => route.fulfill({
+    contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
+  }))
+  await page.goto('/')
+})
+
+test('sample, popup, zoom, provider changes, close and reopen', async ({ page }) => {
+  await page.locator('#sample').click()
+  await expect(page.locator('#count')).toHaveText('6 features')
+  await expect(page.locator('.leaflet-tile-loaded').first()).toHaveAttribute('src', /tile.openstreetmap.org/)
+  await page.locator('#features').click()
+  await page.getByRole('searchbox').fill('gulhane')
+  await expect(page.locator('#results')).toContainText('Gülhane Park')
+  await page.getByRole('searchbox').fill('GaLAtA')
+  await expect(page.locator('#results button')).toHaveCount(1)
+  await page.locator('#results button').click()
+  await expect(page.locator('.leaflet-popup')).toContainText('Beyoğlu')
+  await expect(page.locator('.leaflet-popup')).toContainText('41.025600, 28.974100')
+  const canvas = page.locator('#map canvas')
+  const before = await canvas.evaluate(element => element.toDataURL())
+  await page.locator('#provider').selectOption('terrain')
+  await expect(page.locator('.leaflet-tile-loaded').first()).toHaveAttribute('src', /tile.opentopomap.org/)
+  await expect(page.locator('.leaflet-control-attribution')).toContainText('OpenTopoMap')
+  await expect(page.locator('.leaflet-popup')).toBeVisible()
+  expect(await canvas.evaluate(element => element.toDataURL())).toBe(before)
+  await page.locator('#provider').selectOption('none')
+  await expect(page.locator('.leaflet-tile')).toHaveCount(0)
+  await expect(page.locator('.leaflet-control-attribution')).toBeEmpty()
+  await expect(canvas).toBeVisible()
+  await page.locator('.fit').click()
+  await expect(page.locator('.leaflet-popup')).toHaveCount(0)
+  await page.locator('.leaflet-control-zoom-in').click()
+  await page.locator('#close').click()
+  await expect(page.locator('#landing')).toBeVisible()
+  await expect(canvas).toHaveCount(0)
+  await page.locator('#sample').click()
+  await expect(page.locator('#map canvas')).toHaveCount(1)
+  await expect(page.locator('#provider')).toHaveValue('none')
+})
+
+test('no basemap, no outbound data, no remote KML resources or active HTML', async ({ page }) => {
+  const requests = []
+  page.on('request', request => requests.push(request))
+  await noTiles(page)
+  const markup = '<![CDATA[<img src="https://example.org/private.png" onerror="alert(1)">]]>'
+  const kml = doc('<NetworkLink><Link><href>https://example.org/secret.kml</href></Link></NetworkLink>' +
+    place('Private name', '<description>' + markup + '</description>' +
+      '<Style><IconStyle><Icon><href>https://example.org/icon.png</href></Icon></IconStyle></Style>' + point))
+  await load(page, file(kml, 'private.kml'))
+  await page.locator('#features').click()
+  await page.locator('#results button').click()
+  await expect(page.locator('.leaflet-popup')).toContainText('<img src=')
+  await expect(page.locator('.leaflet-popup img')).toHaveCount(0)
+  expect(requests.filter(r => r.method() !== 'GET' || r.postData() || !r.url().startsWith('http://127.0.0.1:47824/'))).toEqual([])
+  for (const request of requests) expect(request.url()).not.toContain('private')
+  await page.locator('#close').click()
+  expect(await page.locator('body').textContent()).not.toContain('Private name')
+})
+
+test('KMZ selects doc.kml, falls back to a nested file, handles uppercase extensions', async ({ page }) => {
+  await noTiles(page)
+  await load(page, kmz({
+    'files/other.kml': strToU8('unreadable'),
+    'doc.kml': strToU8(doc(place('İzmir'))),
+    'files/photo.jpg': new Uint8Array(1024),
+  }))
+  await page.locator('#features').click()
+  await expect(page.locator('#results')).toContainText('İzmir')
+  await load(page, kmz({ 'files/MAP.KML': strToU8(doc(place('Manisa') + place('Bursa'))) }))
+  await expect(page.locator('#count')).toHaveText('2 features')
+  await page.locator('#features').click()
+  await expect(page.locator('#results')).toContainText('Manisa')
+})
+
+test('invalid input leaves the previous file open', async ({ page }) => {
+  await noTiles(page)
+  await load(page, file(doc(place('Keep me'))))
+  await expect(page.locator('#viewer')).toBeVisible()
+  for (const [input, message] of [
+    [file(''), 'empty'],
+    [file('anything', 'notes.txt'), '.kml or .kmz'],
+    [file('<kml>'), 'valid KML'],
+    [file('<!DOCTYPE kml><kml/>'), 'DOCTYPE'],
+    [file(doc(place('Bad point', '<Point><coordinates>5,99</coordinates></Point>'))), 'No mappable'],
+    [file('broken', 'bad.kmz'), 'damaged'],
+    [kmz({ 'other.txt': strToU8('no kml') }), 'No KML document'],
+  ]) {
+    await load(page, input)
+    await expect(page.locator('#notice')).toContainText(message)
+    await expect(page.locator('#filename')).toHaveText('local.kml')
+    await expect(page.locator('#map canvas')).toBeVisible()
+  }
+  await page.locator('#notice button').click()
+  await expect(page.locator('#notice')).toBeHidden()
+})
+
+test('drag and drop a prefixed document with a track and skip invalid geometry', async ({ page }) => {
+  await noTiles(page)
+  const xml = `<k:kml xmlns:k="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+    <k:Folder><k:Placemark><k:name>Trail</k:name>
+      <gx:MultiTrack><gx:Track><gx:coord>30 40 0</gx:coord><gx:coord>31 41 0</gx:coord></gx:Track></gx:MultiTrack>
+    </k:Placemark><k:Placemark><k:Point><k:coordinates>,2</k:coordinates></k:Point></k:Placemark></k:Folder>
+  </k:kml>`
+  const dataTransfer = await page.evaluateHandle(text => {
+    const data = new DataTransfer()
+    data.items.add(new File([text], 'track.kml'))
+    return data
+  }, xml)
+  await page.dispatchEvent('#drop', 'dragover', { dataTransfer })
+  await expect(page.locator('#drag-overlay')).toBeVisible()
+  await page.dispatchEvent('#drop', 'drop', { dataTransfer })
+  await expect(page.locator('#drag-overlay')).toBeHidden()
+  await expect(page.locator('#notice')).toContainText('Skipped 1')
+  await expect(page.locator('#count')).toHaveText('1 feature')
+  await page.locator('#features').click()
+  await expect(page.locator('#results')).toContainText('Track')
+})
+
+test('nested geometry, polygon holes, style references and schema fields', async ({ page }) => {
+  const xml = doc(`<Style id="road"><LineStyle><color>ff1122cc</color><width>5</width></LineStyle></Style>
+    <StyleMap id="style"><Pair><key>normal</key><styleUrl>#road</styleUrl></Pair></StyleMap>
+    <Placemark><styleUrl>#style</styleUrl>
+      <ExtendedData><SchemaData><SimpleData name="Elevation">820 m</SimpleData></SchemaData></ExtendedData>
+      <MultiGeometry>
+        <Polygon>
+          <outerBoundaryIs><LinearRing><coordinates>0,0 1,0 1,1 0,0</coordinates></LinearRing></outerBoundaryIs>
+          <innerBoundaryIs><LinearRing><coordinates>0.5,0.1 0.6,0.1 0.6,0.2 0.5,0.1</coordinates></LinearRing></innerBoundaryIs>
+        </Polygon>
+        <MultiGeometry><LineString><coordinates>1,2 3,4</coordinates></LineString></MultiGeometry>
+      </MultiGeometry>
+    </Placemark>`)
+  const result = await page.evaluate(async text => (await import('/kml.js')).parseKml(text), xml)
+  expect(result.skipped).toBe(0)
+  const feature = result.features[0]
+  expect(feature.name).toBe('Placemark 1')
+  expect(feature.fields).toEqual([['Elevation', '820 m']])
+  expect(feature.shapes[0].points).toHaveLength(2)
+  expect(feature.shapes[1].points).toEqual([[2, 1], [4, 3]])
+  expect(feature.style.line).toEqual({ hex: '#cc2211', opacity: 1 })
+  expect(feature.style.width).toBe(5)
+})
+
+test('provider failures leave the geometry usable', async ({ page }) => {
+  await page.route('https://**/*', route => route.abort())
+  await load(page, file(doc(place('Hill'))))
+  await expect(page.locator('#tile-error')).toBeVisible()
+  await page.locator('#provider').selectOption('none')
+  await expect(page.locator('#tile-error')).toBeHidden()
+  await page.locator('#features').click()
+  await page.locator('#results button').click()
+  await expect(page.locator('.leaflet-popup')).toContainText('Hill')
+})
+
+test('limits apply to both the input and the uncompressed KML document', async ({ page }) => {
+  const size = 25 * 1024 * 1024 + 1
+  const message = await page.evaluate(async bytes => {
+    const { readFile } = await import('/kml.js')
+    try {
+      await readFile(new File([new Uint8Array(bytes)], 'large.kml'))
+    } catch (error) {
+      return error.message
+    }
+  }, size)
+  expect(message).toContain('25 MB')
+  await load(page, kmz({ 'doc.kml': new Uint8Array(size) }))
+  await expect(page.locator('#notice')).toContainText('25 MB')
+  await expect(page.locator('#viewer')).toBeHidden()
+})
+
+test('large feature lists page results and search beyond the first page', async ({ page }) => {
+  await noTiles(page)
+  const places = Array.from({ length: 115 }, (_, i) => place('Feature ' + i))
+  await load(page, file(doc(places.join(''))))
+  await page.locator('#features').click()
+  await expect(page.getByText('Feature 114')).toHaveCount(0)
+  await page.getByText('Show more').click()
+  await expect(page.getByText('Feature 114')).toHaveCount(1)
+  await page.getByRole('searchbox').fill('No matches')
+  await expect(page.locator('#results')).toHaveText('No matching features.')
+  await page.getByRole('searchbox').fill('114')
+  await page.locator('#results button').click()
+  await expect(page.locator('.leaflet-popup')).toContainText('Feature 114')
+})

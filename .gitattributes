@@ -1,4 +1,5 @@
 * text=auto eol=lf
 *.woff2 binary
 *.png binary
-vendor/** -text
+# Preserve upstream bytes, including CRLF in Leaflet's CSS and license.
+vendor/** -text whitespace=cr-at-eol
