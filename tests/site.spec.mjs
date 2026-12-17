@@ -1,5 +1,7 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './runners/test.mjs'
 import { strToU8, zipSync } from 'fflate'
+import { once } from 'node:events'
+import { createSiteServer } from '../tools/serve.mjs'
 
 test('metadata and install assets use the published site URL', async ({ page, request }) => {
   const origin = 'https://kml-viewer.github.io/'
@@ -11,17 +13,50 @@ test('metadata and install assets use the published site URL', async ({ page, re
   const app = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
   expect(app['@type']).toBe('WebApplication')
   expect(app.url).toBe(origin)
-  expect(await (await request.get('/robots.txt')).text()).toContain(origin + 'sitemap.xml')
-  expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>' + origin + '</loc>')
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/assets/logo.svg')
   const manifest = await (await request.get('/manifest.webmanifest')).json()
   expect(manifest.start_url).toBe('/')
   for (const [url, width, height] of [
     ...manifest.icons.map(icon => [icon.src, ...icon.sizes.split('x').map(Number)]),
-    ['/icons/apple-touch-180.png', 180, 180], ['/og.png', 1200, 630],
+    ['/icons/apple-touch-180.png', 180, 180], ['/og.png', 1200, 630], ['/assets/logo.png', 1024, 1024],
   ]) {
     const image = await (await request.get(url)).body()
     expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([width, height])
   }
+})
+
+test('sitemap and robots are readable at the exact submitted URLs', async ({ page, request, baseURL }) => {
+  const canonical = 'https://kml-viewer.github.io/'
+  const base = process.env.CHECK_PUBLISHED === '1' ? canonical : new URL('/', baseURL).href
+  const read = async (path, mime) => {
+    const response = await request.get(base + path)
+    expect(response.status()).toBe(200)
+    expect(response.url()).toBe(base + path)
+    expect(response.headers()['content-type']).toMatch(mime)
+    return response.text()
+  }
+  const robots = await read('robots.txt', /^text\/plain\b/i)
+  expect(robots).toContain('Sitemap: ' + canonical + 'sitemap.xml')
+  expect(robots).not.toMatch(/^Disallow:\s*\//im)
+  const xml = await read('sitemap.xml', /^(?:application|text)\/xml\b/i)
+  const urls = await page.evaluate(source => {
+    const document = new DOMParser().parseFromString(source, 'application/xml')
+    const root = document.documentElement
+    const ns = 'http://www.sitemaps.org/schemas/sitemap/0.9'
+    if (root.localName !== 'urlset' || root.namespaceURI !== ns) throw Error('Invalid XML sitemap')
+    return Array.from(root.children, url => {
+      if (url.localName !== 'url' || url.namespaceURI !== ns) throw Error('Invalid URL entry')
+      const loc = url.getElementsByTagNameNS(ns, 'loc')
+      if (loc.length !== 1) throw Error('Expected one loc per URL')
+      return loc[0].textContent.trim()
+    })
+  }, xml)
+  expect(urls).toEqual([canonical])
+  const response = await page.goto(base)
+  expect(response.status()).toBe(200)
+  expect(response.request().redirectedFrom()).toBeNull()
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', urls[0])
+  await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute('content', /\S+/)
 })
 
 test('desktop and phone layouts keep map controls and sponsor placement accessible', async ({ page }) => {
@@ -29,8 +64,12 @@ test('desktop and phone layouts keep map controls and sponsor placement accessib
   await page.locator('#drop .privacy').click()
   await page.locator('#preference').selectOption('none')
   await page.locator('#privacy .primary').click()
-  for (const width of [1440, 980, 768, 390, 320]) {
-    await page.setViewportSize({ width, height: 800 })
+  for (const width of [2560, 1920, 1440, 980, 768, 390, 320]) {
+    const height = width === 2560 ? 1440 : 800
+    await page.setViewportSize({ width, height })
+    const layout = await page.locator('.layout').boundingBox()
+    expect(layout.x).toBe(0)
+    expect(layout.width).toBe(width)
     const ad = await page.locator('.ad').boundingBox()
     const drop = await page.locator('#drop').boundingBox()
     if (width > 920) expect(ad.x).toBeGreaterThan(drop.x + drop.width)
@@ -38,6 +77,11 @@ test('desktop and phone layouts keep map controls and sponsor placement accessib
     expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width)
     await page.locator('#sample').click()
     await expect(page.locator('#viewer')).toBeVisible()
+    const map = await page.locator('#map').boundingBox()
+    const sidebar = await page.locator('aside').boundingBox()
+    expect(map.x).toBe(0)
+    expect(map.width).toBeCloseTo(width > 920 ? sidebar.x : width, 0)
+    expect(map.y + map.height).toBeCloseTo(height, 0)
     const provider = await page.locator('.provider').boundingBox()
     const features = await page.locator('#features').boundingBox()
     expect(features.x + features.width).toBeLessThan(provider.x)
@@ -65,7 +109,7 @@ test('theme, FAQ and sponsorship contact work without a configured address', asy
 })
 
 test('configured banners use local images and the contact is assembled on demand', async ({ page }) => {
-  await page.route('**/sponsors.js', route => route.fulfill({
+  await page.route('**/src/sponsors.js', route => route.fulfill({
     contentType: 'text/javascript',
     body: `export const emailParts = ['sample', '@', 'example.org']
       export const banners = [
@@ -85,16 +129,43 @@ test('configured banners use local images and the contact is assembled on demand
 
 test.describe('offline viewer', () => {
   test.use({ serviceWorkers: 'allow' })
-  test('reopens offline, reads KMZ and caches only application assets', async ({ page, context }) => {
-    await page.goto('/')
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready
-      if (!navigator.serviceWorker.controller) {
-        await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }))
-      }
-    })
-    await context.setOffline(true)
-    await page.reload()
+  test('loads the offline shell and a KMZ without the origin server', async ({ page, browser, browserName }) => {
+    // Some browser protocols block navigation before a service worker can
+    // respond in offline mode. Shut down a dedicated origin instead.
+    const server = createSiteServer().listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    const origin = 'http://127.0.0.1:' + server.address().port
+    try {
+      await page.goto(origin)
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready
+        if (!navigator.serviceWorker.controller) {
+          await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }))
+        }
+      })
+    } finally {
+      // Also close speculative browser sockets that have sent no request.
+      await new Promise(resolve => {
+        server.close(resolve)
+        server.closeAllConnections()
+      })
+    }
+    // The host network can still be online even though this origin is down.
+    if (browserName === 'firefox' && [99, 107].includes(parseInt(browser.version(), 10))) {
+      // Playwright's Firefox 99 and 107 serve controlled fetches but bypass the
+      // worker for new navigations. Verify the shell and lazy imports in-tab.
+      const shell = await page.evaluate(async () => (await fetch('/?offline')).text())
+      expect(shell).toContain('src="/src/app.js"')
+      await page.locator('#drop .privacy').click()
+      await page.locator('#preference').selectOption('none')
+      await page.locator('#privacy .primary').click()
+    } else {
+      await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { value: false }))
+      await Promise.all([
+        page.waitForURL(origin + '/?offline'),
+        page.evaluate(() => { location.href = '/?offline' }),
+      ])
+    }
     const xml = '<kml><Placemark><Point><coordinates>30,40</coordinates></Point></Placemark></kml>'
     await page.locator('#picker').setInputFiles({
       name: 'offline.kmz', mimeType: 'application/octet-stream',
@@ -109,7 +180,7 @@ test.describe('offline viewer', () => {
     })
     expect(urls.length).toBeGreaterThan(10)
     for (const url of urls) {
-      expect(new URL(url).hostname).toBe('127.0.0.1')
+      expect(new URL(url).origin).toBe(origin)
       expect(url).not.toContain('offline.kmz')
     }
   })

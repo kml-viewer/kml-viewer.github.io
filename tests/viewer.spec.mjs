@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './runners/test.mjs'
 import { strToU8, zipSync } from 'fflate'
 
 const point = '<Point><coordinates>28.12,41.23,3</coordinates></Point>'
@@ -12,13 +12,35 @@ const kmz = entries => file(zipSync(entries), 'local.KMZ')
 async function load(page, input) {
   await page.locator('#picker').setInputFiles(input)
 }
+
+async function drawing(canvas) {
+  return canvas.evaluate(async element => {
+    // Leaflet repaints on the next frame. Compare visible pixel positions,
+    // independent of how each engine compresses PNG data.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const { width, height } = element
+    const { data } = element.getContext('2d').getImageData(0, 0, width, height)
+    let pixels = 0
+    let hash = 0
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i]) {
+        pixels++
+        hash = Math.imul(hash, 31) + i
+      }
+    }
+    return { width, height, pixels, hash }
+  })
+}
 async function noTiles(page) {
   await page.locator('#drop .privacy').click()
   await page.locator('#preference').selectOption('none')
-  await page.getByText('Done', { exact: true }).click()
+  await page.locator('#privacy .primary').click()
 }
 
 test.beforeEach(async ({ page }) => {
+  // The serviceWorkers option was added after the oldest supported runner.
+  // Keep tile mocks effective even when that runner ignores the option.
+  await page.addInitScript(() => { delete Navigator.prototype.serviceWorker })
   await page.route('https://**/*', route => route.fulfill({
     contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
   }))
@@ -28,22 +50,25 @@ test.beforeEach(async ({ page }) => {
 test('sample, popup, zoom, provider changes, close and reopen', async ({ page }) => {
   await page.locator('#sample').click()
   await expect(page.locator('#count')).toHaveText('6 features')
+  // Isolated containers can start in offline mode. Request the mocked layer explicitly.
+  await page.locator('#provider').selectOption('street')
   await expect(page.locator('.leaflet-tile-loaded').first()).toHaveAttribute('src', /tile.openstreetmap.org/)
   await page.locator('#features').click()
-  await page.getByRole('searchbox').fill('gulhane')
+  await page.locator('#list-panel input').fill('gulhane')
   await expect(page.locator('#results')).toContainText('Gülhane Park')
-  await page.getByRole('searchbox').fill('GaLAtA')
+  await page.locator('#list-panel input').fill('GaLAtA')
   await expect(page.locator('#results button')).toHaveCount(1)
   await page.locator('#results button').click()
   await expect(page.locator('.leaflet-popup')).toContainText('Beyoğlu')
   await expect(page.locator('.leaflet-popup')).toContainText('41.025600, 28.974100')
   const canvas = page.locator('#map canvas')
-  const before = await canvas.evaluate(element => element.toDataURL())
+  const before = await drawing(canvas)
+  expect(before.pixels).toBeGreaterThan(0)
   await page.locator('#provider').selectOption('terrain')
   await expect(page.locator('.leaflet-tile-loaded').first()).toHaveAttribute('src', /tile.opentopomap.org/)
   await expect(page.locator('.leaflet-control-attribution')).toContainText('OpenTopoMap')
   await expect(page.locator('.leaflet-popup')).toBeVisible()
-  expect(await canvas.evaluate(element => element.toDataURL())).toBe(before)
+  expect(await drawing(canvas)).toEqual(before)
   await page.locator('#provider').selectOption('none')
   await expect(page.locator('.leaflet-tile')).toHaveCount(0)
   await expect(page.locator('.leaflet-control-attribution')).toBeEmpty()
@@ -72,7 +97,10 @@ test('no basemap, no outbound data, no remote KML resources or active HTML', asy
   await page.locator('#results button').click()
   await expect(page.locator('.leaflet-popup')).toContainText('<img src=')
   await expect(page.locator('.leaflet-popup img')).toHaveCount(0)
-  expect(requests.filter(r => r.method() !== 'GET' || r.postData() || !r.url().startsWith('http://127.0.0.1:47824/'))).toEqual([])
+  // Older WebKit reports reads of local blob: URLs as requests.
+  const outbound = requests.filter(r =>
+    r.method() !== 'GET' || r.postData() || new URL(r.url()).origin !== new URL(page.url()).origin)
+  expect(outbound.map(r => [r.method(), r.url().slice(0, 150)])).toEqual([])
   for (const request of requests) expect(request.url()).not.toContain('private')
   await page.locator('#close').click()
   expect(await page.locator('body').textContent()).not.toContain('Private name')
@@ -122,14 +150,23 @@ test('drag and drop a prefixed document with a track and skip invalid geometry',
       <gx:MultiTrack><gx:Track><gx:coord>30 40 0</gx:coord><gx:coord>31 41 0</gx:coord></gx:Track></gx:MultiTrack>
     </k:Placemark><k:Placemark><k:Point><k:coordinates>,2</k:coordinates></k:Point></k:Placemark></k:Folder>
   </k:kml>`
-  const dataTransfer = await page.evaluateHandle(text => {
-    const data = new DataTransfer()
-    data.items.add(new File([text], 'track.kml'))
-    return data
+  await page.evaluate(text => {
+    const track = new File([text], 'track.kml')
+    const transfer = new DataTransfer()
+    // Windows WebKit 18 exposes no writable item list on synthetic transfers.
+    // Exercise its files-only path with the same File and DOM events.
+    const data = transfer.items?.add ? transfer : { files: [track], types: [] }
+    if (data === transfer) transfer.items.add(track)
+    // Older WebKit does not retain the DataTransfer across protocol calls.
+    for (const type of ['dragover', 'drop']) {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'dataTransfer', { value: data })
+      document.querySelector('#drop').dispatchEvent(event)
+      if (type === 'dragover' && document.querySelector('#drag-overlay').hidden) {
+        throw Error('Missing file drop indicator for ' + JSON.stringify([data.types, data.files.length]))
+      }
+    }
   }, xml)
-  await page.dispatchEvent('#drop', 'dragover', { dataTransfer })
-  await expect(page.locator('#drag-overlay')).toBeVisible()
-  await page.dispatchEvent('#drop', 'drop', { dataTransfer })
   await expect(page.locator('#drag-overlay')).toBeHidden()
   await expect(page.locator('#notice')).toContainText('Skipped 1')
   await expect(page.locator('#count')).toHaveText('1 feature')
@@ -150,7 +187,7 @@ test('nested geometry, polygon holes, style references and schema fields', async
         <MultiGeometry><LineString><coordinates>1,2 3,4</coordinates></LineString></MultiGeometry>
       </MultiGeometry>
     </Placemark>`)
-  const result = await page.evaluate(async text => (await import('/kml.js')).parseKml(text), xml)
+  const result = await page.evaluate(async text => (await import('/src/kml.js')).parseKml(text), xml)
   expect(result.skipped).toBe(0)
   const feature = result.features[0]
   expect(feature.name).toBe('Placemark 1')
@@ -164,6 +201,7 @@ test('nested geometry, polygon holes, style references and schema fields', async
 test('provider failures leave the geometry usable', async ({ page }) => {
   await page.route('https://**/*', route => route.abort())
   await load(page, file(doc(place('Hill'))))
+  await page.locator('#provider').selectOption('street')
   await expect(page.locator('#tile-error')).toBeVisible()
   await page.locator('#provider').selectOption('none')
   await expect(page.locator('#tile-error')).toBeHidden()
@@ -175,7 +213,7 @@ test('provider failures leave the geometry usable', async ({ page }) => {
 test('limits apply to both the input and the uncompressed KML document', async ({ page }) => {
   const size = 25 * 1024 * 1024 + 1
   const message = await page.evaluate(async bytes => {
-    const { readFile } = await import('/kml.js')
+    const { readFile } = await import('/src/kml.js')
     try {
       await readFile(new File([new Uint8Array(bytes)], 'large.kml'))
     } catch (error) {
@@ -193,12 +231,12 @@ test('large feature lists page results and search beyond the first page', async 
   const places = Array.from({ length: 115 }, (_, i) => place('Feature ' + i))
   await load(page, file(doc(places.join(''))))
   await page.locator('#features').click()
-  await expect(page.getByText('Feature 114')).toHaveCount(0)
-  await page.getByText('Show more').click()
-  await expect(page.getByText('Feature 114')).toHaveCount(1)
-  await page.getByRole('searchbox').fill('No matches')
+  await expect(page.locator('#results button:has-text("Feature 114")')).toHaveCount(0)
+  await page.locator('#results button:has-text("Show more")').click()
+  await expect(page.locator('#results button:has-text("Feature 114")')).toHaveCount(1)
+  await page.locator('#list-panel input').fill('No matches')
   await expect(page.locator('#results')).toHaveText('No matching features.')
-  await page.getByRole('searchbox').fill('114')
+  await page.locator('#list-panel input').fill('114')
   await page.locator('#results button').click()
   await expect(page.locator('.leaflet-popup')).toContainText('Feature 114')
 })

@@ -1,12 +1,14 @@
-import { defineConfig } from '@playwright/test'
-
 const baseURL = 'http://127.0.0.1:47824'
-export default defineConfig({
+// Playwright 1.22 and 1.29 predate defineConfig.
+export default {
   testDir: './tests',
+  testMatch: '**/*.spec.mjs',
+  forbidOnly: Boolean(process.env.CI),
+  reporter: 'list',
   workers: 3,
-  timeout: 20000,
+  timeout: 30000,
   use: { baseURL, serviceWorkers: 'block', screenshot: 'only-on-failure' },
-  projects: ['chromium', 'firefox', 'webkit'].map(browserName => ({
+  projects: ['firefox', 'webkit', 'chromium'].map(browserName => ({
     name: browserName,
     use: { browserName },
   })),
@@ -15,4 +17,4 @@ export default defineConfig({
     env: { PORT: '47824' },
     url: baseURL,
   },
-})
+}

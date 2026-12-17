@@ -7,7 +7,8 @@
     "dev": "nodemon --watch tools/serve.mjs --watch src --watch index.html --watch sw.js --ext mjs,js,css,html --delay 250ms tools/serve.mjs --dev",
     "preview": "node tools/serve.mjs",
     "vendor": "node tools/vendor.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:compat": "node tests/runners/run.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
