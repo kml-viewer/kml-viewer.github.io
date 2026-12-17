@@ -228,7 +228,7 @@ test('Umami requires a decision and remembers a separate replay preference', asy
   await page.locator('#replay').uncheck()
   await page.locator('#privacy-apply').click()
   await expect(card).toBeHidden()
-  await page.waitForFunction(() => document.querySelector('script.umami'))
+  await expect(page.locator('script.umami')).toHaveCount(1)
   await page.reload()
   await page.locator('footer .privacy').click()
   expect(await page.locator('#replay').isChecked()).toBe(false)

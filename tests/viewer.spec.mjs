@@ -45,6 +45,9 @@ test.beforeEach(async ({ page }) => {
     contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
   }))
   await page.goto('/')
+  // WebKit 15.4 can finish navigation before the module binds the picker.
+  // setInputFiles works on hidden elements and does not wait for a handler.
+  await expect(page.locator('#drop .privacy')).toBeEnabled()
 })
 
 test('sample, popup, zoom, provider changes, close and reopen', async ({ page }) => {
@@ -209,6 +212,7 @@ test('nested geometry, polygon holes, style references and schema fields', async
 test('provider failures leave the geometry usable', async ({ page }) => {
   await page.route('https://**/*', route => route.abort())
   await load(page, file(doc(place('Hill'))))
+  await expect(page.locator('#count')).toHaveText('1 feature')
   await page.locator('#layers').click()
   await page.locator('[data-layer="street"]').click()
   await expect(page.locator('#tile-error')).toBeVisible()
