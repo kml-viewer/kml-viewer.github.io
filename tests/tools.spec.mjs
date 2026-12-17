@@ -156,8 +156,16 @@ test('language navigation serves localized static HTML, RTL and local controls',
   await page.locator('#close').click()
   await page.setViewportSize({ width: 320, height: 720 })
   await page.locator('#languages').selectOption('/ar/')
+  // WebKit can expose the new html element before the stylesheet and font
+  // settle. Measure the rendered page after navigation, including RTL overflow.
+  await page.waitForURL('**/ar/', { waitUntil: 'load' })
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320)
+  const width = await page.evaluate(async () => {
+    await document.fonts.ready
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    return Math.max(document.body.scrollWidth, document.documentElement.scrollWidth)
+  })
+  expect(width).toBeLessThanOrEqual(320)
   await expect(page.locator('script[src*="benitaniapp"]')).toHaveCount(0)
   await expect(page.locator('header .new')).toBeVisible()
 })

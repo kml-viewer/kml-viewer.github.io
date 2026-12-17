@@ -387,6 +387,9 @@ dialog [role=alert] { color: #c24735; }
   .toolbar .btn { padding-inline: 9px; }
   .toolbar .btn span, .toolbar > svg { display: none; }
   .brand { font-size: 17px; }
+  #landing, .ad { overflow-wrap: anywhere; }
+  #faq summary { gap: 8px; }
+  #faq summary::after { flex: none; }
   #filename { font-size: 15px; }
   #drop::before, #drop::after { opacity: .4; }
   .map-area .provider { max-width: 44%; padding-inline: 9px; }
