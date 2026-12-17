@@ -17,7 +17,9 @@ Each CI job shares three parallel workers across Chromium, Firefox and WebKit. T
 
 The full suite uses the published Leaflet 1.9.4 bundle. Each compatibility job also checks sample rendering, popups and provider attribution with Leaflet 1.7.1, 1.8.0 and 1.9.0. These releases span [changes to the UMD loader, canvas and attribution controls](https://github.com/Leaflet/Leaflet/blob/v1.9.4/CHANGELOG.md). The extra libraries are test fixtures only.
 
-Each job runs 28 default scenarios plus three additional Leaflet checks in each engine. The CI setup caches pnpm downloads by both lockfiles and packages the site and installed dependencies once. Parallel workers use [matching browser images](https://playwright.dev/docs/docker), avoiding additional package installs and browser downloads. New commits on a branch cancel superseded runs.
+Each job runs the main scenarios and three additional Leaflet checks in each engine. A separate smoke test exercises each language in Chromium, Firefox and WebKit. It opens a local document at phone width, selects the map privacy option, opens the editor and checks its layout and translations. The eight jobs divide the sorted languages into groups of four or five, adding 108 checks across the workflow without more containers. The **Run workflow** option **Run every language on all eight browser generations** expands the language checks to 864. Locally, `pnpm exec playwright test tests/languages.spec.mjs` covers every language in the current engines. Set `ALL_LOCALES=true` to do the same with a compatibility runner.
+
+ The CI setup caches pnpm downloads by both lockfiles and packages the site and installed dependencies once. Parallel workers use [matching browser images](https://playwright.dev/docs/docker), avoiding additional package installs and browser downloads. New commits on a branch cancel superseded runs.
 
 To run the compatibility checks locally, install the isolated fixtures and choose a target with its matching browser binaries available. Use the older runners only with the local site and mocked tile providers.
 

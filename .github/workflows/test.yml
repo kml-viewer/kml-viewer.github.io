@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      all_locales:
+        description: Run every language on all eight browser generations
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -91,6 +96,7 @@ jobs:
       - name: Test Chromium, Firefox and WebKit
         env:
           TARGET: ${{ matrix.id }}
+          ALL_LOCALES: ${{ inputs.all_locales || false }}
         run: |
           tar -xzf e2e.tar.gz
           node tests/runners/run.mjs "$TARGET"

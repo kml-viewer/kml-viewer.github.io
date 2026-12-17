@@ -41,6 +41,8 @@ if (id === '--matrix') {
   console.log(JSON.stringify({ include }))
 } else {
   const { directory } = runner(id)
+  const groups = Object.keys(targets)
+  const shard = process.env.ALL_LOCALES === 'true' ? '0/1' : groups.indexOf(id) + '/' + groups.length
   // Before 1.30 playwright-core looked up the runner relative to itself.
   // Retain pnpm's sibling link and avoid a second process for TS transforms.
   const legacy = id === 'dialog' || id === 'win7'
@@ -48,7 +50,7 @@ if (id === '--matrix') {
     ...(legacy ? ['--preserve-symlinks'] : []),
     resolve(directory, 'cli.js'), 'test', '--config', resolve('playwright.config.mjs'), ...args,
   ], {
-    env: { ...process.env, KML_RUNNER: directory, PW_DISABLE_TS_ESM: '1' },
+    env: { ...process.env, KML_LOCALE_SHARD: shard, KML_RUNNER: directory, PW_DISABLE_TS_ESM: '1' },
     stdio: 'inherit',
   })
   if (result.error) throw result.error
