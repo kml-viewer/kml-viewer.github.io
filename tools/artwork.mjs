@@ -5,7 +5,7 @@ const browser = await chromium.launch()
 try {
   const page = await browser.newPage()
   const data = async path => (await readFile(path)).toString('base64')
-  const logo = await data('favicon.svg')
+  const logo = await data('assets/logo.svg')
   const map = await data('assets/map.svg')
   const font = await data('vendor/dm-sans.woff2')
   await page.setContent(`<style>
@@ -20,6 +20,9 @@ try {
     body:not(.cover) div {display:none}
   </style><section><img src="data:image/svg+xml;base64,${logo}">
   <div><h1>KML Viewer <span>Online</span></h1>Explore KML and KMZ files in your browser.</div></section>`)
+  await page.setViewportSize({ width: 1024, height: 1024 })
+  await page.locator('img').evaluate(image => image.decode())
+  await page.screenshot({ path: 'assets/logo.png', omitBackground: true })
   for (const size of [180, 192, 512]) {
     await page.setViewportSize({ width: size, height: size })
     const name = size === 180 ? 'apple-touch' : 'icon'

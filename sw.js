@@ -1,10 +1,10 @@
 // Bump on every release that changes the assets below.
-const cacheName = 'kml-viewer-v1'
+const cacheName = 'kml-viewer-v2'
 const assets = [
-  '/', '/styles.css', '/app.js', '/kml.js', '/map.js', '/sponsors.js',
+  '/', '/src/styles.css', '/src/app.js', '/src/kml.js', '/src/map.js', '/src/sponsors.js',
   '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/fflate.js', '/vendor/dm-sans.woff2',
   '/assets/map.svg', '/assets/hills.svg', '/assets/istanbul.kml',
-  '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png',
+  '/assets/logo.svg', '/icons/icon-192.png', '/icons/icon-512.png',
   '/icons/apple-touch-180.png', '/manifest.webmanifest',
 ]
 

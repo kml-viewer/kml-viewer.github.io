@@ -1,4 +1,12 @@
-import './vendor/leaflet.js'
+// Load the browser bundle as a classic script. Older Leaflet UMD builds
+// use top-level "this" to publish L, which is undefined in ES modules.
+await new Promise((resolve, reject) => {
+  const script = document.createElement('script')
+  script.src = new URL('../vendor/leaflet.js', import.meta.url)
+  script.onload = resolve
+  script.onerror = () => reject(Error('The map library could not load. Reload the viewer and try again.'))
+  document.head.append(script)
+})
 
 const L = window.L
 const osm = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -55,6 +63,8 @@ export function createMap(features, provider) {
   })
   L.control.attribution({ prefix: false }).addTo(map)
   L.control.zoom({ position: 'bottomright' }).addTo(map)
+  const observer = new ResizeObserver(() => map.invalidateSize({ animate: false }))
+  observer.observe(map.getContainer())
 
   const bounds = L.latLngBounds()
   const points = []
@@ -116,6 +126,7 @@ export function createMap(features, provider) {
       popup(feature, extent.getCenter()).openOn(map)
     },
     destroy() {
+      observer.disconnect()
       map.remove()
     },
   }

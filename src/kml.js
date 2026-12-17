@@ -12,7 +12,7 @@ export async function readFile(file) {
 }
 
 async function unpack(bytes) {
-  await import('./vendor/fflate.js')
+  await import('../vendor/fflate.js')
   const { unzipSync } = window.fflate
   const entries = []
   try {

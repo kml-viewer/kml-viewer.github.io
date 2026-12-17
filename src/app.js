@@ -78,7 +78,9 @@ picker.onchange = () => {
 
 const overlay = $('#drag-overlay')
 window.addEventListener('dragover', event => {
-  if (!event.dataTransfer.types.includes('Files')) return
+  // WebKit can expose a file before populating the transfer's type list.
+  const transfer = event.dataTransfer
+  if (!transfer || (!transfer.files.length && !transfer.types.includes('Files'))) return
   event.preventDefault()
   overlay.hidden = false
 })
