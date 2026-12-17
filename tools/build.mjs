@@ -2,12 +2,13 @@ import { build } from 'esbuild'
 import { cp, copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { escape, json, metadata } from './seo.mjs'
-import { layers } from '../src/map/layers.js'
+import { layers, layerPreview } from '../src/map/layers.js'
 
 const origin = 'https://kml-viewer.github.io/'
 const dev = process.argv.includes('--dev')
+const destination = dev ? '.cache/dev' : 'dist'
 const source = name => readFile('src/' + name, 'utf8')
-const emit = (path, body) => writeFile('dist/' + path, body)
+const emit = (path, body) => writeFile(destination + '/' + path, body)
 const render = (template, fields) => template.replace(/{{(\w+)}}/g, (_, key) => {
   if (typeof fields[key] !== 'string') throw Error('Unknown field ' + key)
   return fields[key]
@@ -46,13 +47,13 @@ const sitemapLinks = alternate('xhtml:link')
 const entries = locales.map(({ canonical }) =>
   '  <url>\n    <loc>' + canonical + '</loc>\n    ' + sitemapLinks + '\n  </url>').join('\n')
 
-// Only the generated deployment directory is replaced.
-await rm('dist', { recursive: true, force: true })
-await mkdir('dist')
+// A nodemon restart can overlap a test build. Only touch this mode's output.
+await rm(destination, { recursive: true, force: true })
+await mkdir(destination, { recursive: true })
 for (const dir of ['assets', 'banners', 'vendor', 'icons']) {
-  await cp(dir, 'dist/' + dir, { recursive: true })
+  await cp(dir, destination + '/' + dir, { recursive: true })
 }
-await copyFile('og.png', 'dist/og.png')
+await copyFile('og.png', destination + '/og.png')
 // Collect license notices for the packages actually included in browser bundles.
 async function copyLicenses(inputs) {
   const roots = new Map()
@@ -63,7 +64,7 @@ async function copyLicenses(inputs) {
   for (const [pkg, root] of roots) {
     const name = (await readdir(root)).find(f => /^licen[sc]e(\.(md|txt))?$/i.test(f))
     if (!name) throw Error('Missing license for ' + pkg)
-    await copyFile(root + '/' + name, 'dist/vendor/' + pkg.replace('/', '-') + '.LICENSE.txt')
+    await copyFile(root + '/' + name, destination + '/vendor/' + pkg.replace('/', '-') + '.LICENSE.txt')
   }
 }
 await emit('robots.txt', render(await source('robots.txt'), { origin }))
@@ -82,7 +83,7 @@ for (const { data, canonical, path, dir, og } of locales) {
     ...metadata(data, canonical, origin),
     alternates, ampAlternates, messages: json({ ...data, regions }) }
   const prefix = path.slice(1)
-  await mkdir('dist/' + prefix + 'amp', { recursive: true })
+  await mkdir(destination + '/' + prefix + 'amp', { recursive: true })
   await emit(prefix + 'index.html', render(template, page))
   await emit(prefix + 'amp/index.html', render(amp, page))
   await emit(prefix + 'manifest.webmanifest', json({
@@ -99,27 +100,28 @@ const modules = (await readdir('src', { recursive: true })).map(f => f.replaceAl
 const bundles = ['map/geo.js', 'lib/convert.js', 'lib/shapes.js']
 for (const bundle of [false, true]) {
   const entryPoints = modules.filter(f => bundles.includes(f) === bundle).map(f => 'src/' + f)
-  const output = await build({ ...options, entryPoints, outbase: 'src', outdir: 'dist/src', format: 'esm', bundle, metafile: bundle })
+  const output = await build({ ...options, entryPoints, outbase: 'src', outdir: destination + '/src', format: 'esm', bundle, metafile: bundle })
   if (bundle) await copyLicenses(output.metafile.inputs)
 }
 // Preserve existing public module URLs for bookmarks and integrations.
 await emit('src/kml.js', "export * from './lib/kml.js'\n")
 await emit('src/map.js', "export * from './map/map.js'\n")
-await build({ ...options, entryPoints: ['vendor/leaflet.css'], outdir: 'dist/vendor' })
+await build({ ...options, entryPoints: ['vendor/leaflet.css'], outdir: destination + '/vendor' })
 
 const pages = locales.map(l => l.path)
 const assets = [
   ...modules.map(file => '/src/' + file), '/src/kml.js', '/src/map.js',
   '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/fflate.js', '/vendor/dm-sans.woff2',
-  '/assets/map.svg', '/assets/streets.svg', '/assets/hills.svg', '/assets/istanbul.kml', '/assets/logo.svg',
+  ...new Set(Object.keys(layers).map(layerPreview).filter(Boolean)),
+  '/assets/map.svg', '/assets/hills.svg', '/assets/istanbul.kml', '/assets/logo.svg',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-180.png',
   ...pages.map(path => path + 'manifest.webmanifest'),
 ]
 const hash = createHash('sha256').update(await source('sw.js'))
 for (const file of [...pages, ...assets]) {
-  hash.update(file).update(await readFile('dist' + file + (file.endsWith('/') ? 'index.html' : '')))
+  hash.update(file).update(await readFile(destination + file + (file.endsWith('/') ? 'index.html' : '')))
 }
-await build({ ...options, entryPoints: ['src/sw.js'], outfile: 'dist/sw.js', define: {
+await build({ ...options, entryPoints: ['src/sw.js'], outfile: destination + '/sw.js', define: {
   CACHE_VERSION: json(hash.digest('hex').slice(0, 16)), APP_ASSETS: json(assets), APP_PAGES: json(pages),
 } })
-console.log('Built ' + pages.length + ' languages and AMP pages in dist/')
+console.log('Built ' + pages.length + ' languages and AMP pages in ' + destination + '/')

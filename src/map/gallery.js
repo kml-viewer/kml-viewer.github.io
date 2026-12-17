@@ -1,4 +1,4 @@
-import { keys, layers } from './layers.js'
+import { keys, layers, layerPreview } from './layers.js'
 import { thunderforest } from './defaults.js'
 import { t } from '../lib/i18n.js'
 
@@ -39,7 +39,16 @@ export function setupGallery(onChange) {
       const card = document.createElement('button')
       card.dataset.layer = id
       const art = document.createElement('span')
-      art.className = 'preview ' + layer.style
+      art.className = 'preview'
+      const source = layerPreview(id)
+      if (source) {
+        const image = new Image()
+        image.alt = ''
+        image.loading = 'lazy'
+        image.decoding = 'async'
+        image.src = source
+        art.append(image)
+      } else art.classList.add('empty')
       const label = document.createElement('span')
       label.textContent = layer.name
       card.append(art, label)

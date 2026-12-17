@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@10.34.9",
   "scripts": {
-    "dev": "nodemon --watch tools --watch src --watch assets --watch banners --ext mjs,js,json,css,html,txt,xml,webmanifest,svg,png,kml --delay 250ms tools/serve.mjs --dev",
+    "dev": "nodemon --watch tools --watch src --watch assets --watch banners --ext mjs,js,json,css,html,txt,xml,webmanifest,svg,png,jpg,webp,kml --delay 250ms tools/serve.mjs --dev",
     "preview": "pnpm build && node tools/serve.mjs",
     "vendor": "node tools/vendor.mjs",
     "test": "pnpm build && playwright test",

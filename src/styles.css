@@ -359,17 +359,12 @@ dialog [role=alert] { color: #c24735; }
 #cards button:hover { background: var(--faint); }
 #cards button[aria-pressed=true] { background: var(--mint); border-color: var(--accent); }
 .preview {
-  width: 100%; aspect-ratio: 1; border-radius: 7px; border: 1px solid #32473e26;
-  background: #e4efe6 url(/assets/streets.svg) center / cover no-repeat;
+  position: relative; width: 100%; aspect-ratio: 1; overflow: hidden;
+  border-radius: 7px; border: 1px solid #32473e26; background: var(--faint);
 }
-.preview.night { filter: invert(1) hue-rotate(180deg) brightness(.8); }
-.preview.gray { filter: grayscale(1); }
-.preview.pale { filter: grayscale(.8) brightness(1.07); background-position: right; }
-.preview.hot { filter: hue-rotate(255deg) saturate(1.6); }
-.preview.cycle { filter: saturate(1.8) hue-rotate(35deg); transform: scaleX(-1); }
-.preview.sand { filter: sepia(.7); }
-.preview.topo { background: repeating-radial-gradient(ellipse at 20% 75%, #926f3b70 0 1px, transparent 1px 7px), linear-gradient(45deg,#85ba74,#f6ebbb,#d3925c); }
-.preview.aerial { background: linear-gradient(50deg,transparent 49%,#eedcaa80 50%,transparent 52%),repeating-linear-gradient(125deg,#45644366 0 12px,#132d2133 12px 18px),linear-gradient(135deg,#324b24,#877751 45%,#405e30 58%,#2f7270 59%,#133949); }
+.preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.map-credits { margin: 12px 0 0; color: var(--body); font-size: 11px; line-height: 1.5; }
+.map-credits a { text-decoration: underline; }
 .preview.empty { background: radial-gradient(#a7beba 1px, var(--faint) 1px) 0 0 / 9px 9px; }
 [dir=rtl] .layout { direction: ltr; }
 [dir=rtl] main, [dir=rtl] aside { direction: rtl; }

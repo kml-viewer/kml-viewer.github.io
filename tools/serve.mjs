@@ -3,6 +3,8 @@ import { createServer } from 'node:http'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+const dev = process.argv.includes('--dev')
+const root = dev ? '.cache/dev/' : 'dist/'
 const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -29,8 +31,8 @@ async function serve(request, response) {
     const { pathname } = new URL(request.url, 'http://localhost')
     const path = pathname.slice(1) + (pathname.endsWith('/') ? 'index.html' : '')
     const type = types[extname(path)]
-    if (!type || !/^(?:(?:src(?:\/(?:lib|map|editor))?|assets|vendor|icons|banners|[a-z]{2})\/)?(?:amp\/)?[\w.-]+$/.test(path)) throw Error()
-    const content = path === 'sw.js' && process.argv.includes('--dev') ? devWorker : await readFile('dist/' + path)
+    if (!type || !/^(?:(?:src(?:\/(?:lib|map|editor))?|assets(?:\/map-layers)?|vendor|icons|banners|[a-z]{2})\/)?(?:amp\/)?[\w.-]+$/.test(path)) throw Error()
+    const content = path === 'sw.js' && dev ? devWorker : await readFile(root + path)
     response.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache', 'Access-Control-Allow-Origin': '*' })
     response.end(content)
   } catch {
@@ -43,7 +45,7 @@ export function createSiteServer() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  if (process.argv.includes('--dev')) await import('./build.mjs')
+  if (dev) await import('./build.mjs')
   const port = Number(process.env.PORT ?? 47823)
   createSiteServer().listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + port))
 }

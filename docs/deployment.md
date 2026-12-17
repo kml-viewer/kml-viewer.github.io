@@ -15,7 +15,7 @@ pnpm validate:amp
 pnpm preview
 ```
 
-Run one server at a time at [localhost](http://127.0.0.1:47823/). Development uses nodemon to rebuild on edits and serves a pass-through worker. Refresh to see changes. Preview rebuilds the minified site with its production service worker. The output directory is replaced on every build.
+Run one server at a time at [localhost](http://127.0.0.1:47823/). Development uses nodemon to rebuild in `.cache/dev/` on edits and serves a pass-through worker. Running tests can safely rebuild `dist/` while the development server is open. Refresh to see changes. Preview rebuilds the minified site with its production service worker. The output directory is replaced on every build.
 
 ## Editing the site
 

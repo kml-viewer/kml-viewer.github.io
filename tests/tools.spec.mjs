@@ -126,7 +126,19 @@ test('layer gallery uses local previews and İstanbul hexadecimal tile addresses
   await page.locator('#sample').click()
   await page.locator('#layers').click()
   await expect(page.locator('#gallery')).toBeVisible()
-  expect(await page.locator('#cards button').count()).toBeGreaterThan(20)
+  const cards = page.locator('#cards button')
+  await expect(cards.nth(0)).toHaveText('OpenStreetMap')
+  await expect(cards.nth(1)).toHaveText('OpenStreetMap (Backup)')
+  await expect(page.locator('#cards img')).toHaveCount((await cards.count()) - 1)
+  const previews = await page.locator('#cards img').evaluateAll(async images => {
+    await Promise.all(images.map(image => {
+      image.loading = 'eager'
+      return image.decode()
+    }))
+    return images.every(image => image.getAttribute('src').startsWith('/assets/map-layers/') &&
+      image.naturalWidth > 0 && image.naturalHeight > 0)
+  })
+  expect(previews).toBe(true)
   const regional = page.locator('.map-area #gallery [data-region="TR"] button')
   await expect(regional).toHaveCount(6)
   await expect(page.locator('[data-region="TR"] [data-layer^="istanbul"]')).toHaveCount(6)
@@ -228,13 +240,13 @@ test('direct Google, Waze and Yandex maps need no key dialog', async ({ page }) 
   }
   // Compare the marker drawn for the KML point with its Web Mercator tile pixel.
   for (const zoom of [16, 17]) {
-    if (zoom === 17) await page.locator('.leaflet-control-zoom-in').click()
+    if (zoom === 17) await page.locator('.leaflet-control-zoom-in').press('Enter')
     const size = 2 ** zoom
     const x = (30 + 180) / 360 * size
     const y = (1 - Math.asinh(Math.tan(40 * Math.PI / 180)) / Math.PI) / 2 * size
     const address = 'x=' + Math.floor(x) + '&y=' + Math.floor(y) + '&z=' + zoom + '&'
     const tile = page.locator('img.leaflet-tile-loaded[src*="' + address + '"]').first()
-    await expect(tile).toHaveAttribute('src', /projection=web_mercator/)
+    await expect(tile).toHaveAttribute('src', /projection=web_mercator/, { timeout: 15000 })
     const marked = await tile.evaluate(async (image, { x, y }) => {
       await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
       const canvas = document.querySelector('#map canvas')

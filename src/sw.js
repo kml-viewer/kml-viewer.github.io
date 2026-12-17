@@ -13,7 +13,8 @@ self.addEventListener('install', event => {
       const path = new URL(client.url).pathname
       if (pages.includes(path)) active.add(path)
     }
-    const files = assets.filter(path => !path.endsWith('manifest.webmanifest'))
+    // Gallery samples are cached on first use, keeping the initial shell small.
+    const files = assets.filter(path => !path.endsWith('manifest.webmanifest') && !path.startsWith('/assets/map-layers/'))
     for (const path of active) files.push(path, path + 'manifest.webmanifest')
     const cache = await caches.open(cacheName)
     await cache.addAll(files.map(path => new Request(path, { cache: 'reload' })))

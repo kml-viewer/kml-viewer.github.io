@@ -1,6 +1,6 @@
 import { thunderforest } from './defaults.js'
 
-// The gallery uses local illustrations. Only the selected map requests tiles.
+// The gallery uses local samples. Only the selected map requests tiles.
 const osm = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 const ibb = '© <a href="https://sehirharitasi.ibb.gov.tr/">İstanbul Büyükşehir Belediyesi</a>'
 const carto = osm + ' · © <a href="https://carto.com/attribution/">CARTO</a>'
@@ -8,44 +8,44 @@ const thunder = '© <a href="https://www.thunderforest.com/">Thunderforest</a> �
 const france = osm + ' · <a href="https://www.openstreetmap.fr/">OSM France</a>'
 
 export const layers = {
-  osm: {
-    name: 'OSM', style: 'city', url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  street: {
+    name: 'OpenStreetMap', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: osm, maxNativeZoom: 19,
   },
-  street: {
-    name: 'OpenStreetMap', style: 'city', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  osm: {
+    name: 'OpenStreetMap (Backup)', url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: osm, maxNativeZoom: 19,
   },
   terrain: {
-    name: 'OpenTopoMap', style: 'topo', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    name: 'OpenTopoMap', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
     attribution: osm + ', SRTM · © <a href="https://opentopomap.org/">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>)',
     maxNativeZoom: 17,
   },
-  none: { name: '', style: 'empty' },
+  none: { name: '' },
   esri: {
-    name: 'Esri World Imagery', style: 'aerial', maxNativeZoom: 19,
+    name: 'Esri World Imagery', maxNativeZoom: 19,
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}.jpg',
     attribution: 'Powered by <a href="https://www.esri.com/">Esri</a> · <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">Esri, Maxar, Earthstar Geographics and the GIS User Community</a>',
   },
   cycle: {
-    name: 'OpenStreetMap FR · CyclOSM', style: 'cycle', url: 'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
+    name: 'OpenStreetMap FR · CyclOSM', url: 'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
     attribution: '<a href="https://www.cyclosm.org/">CyclOSM</a> · ' + france, maxNativeZoom: 20,
   },
   hot: {
-    name: 'OpenStreetMap FR · HOT', style: 'hot', url: 'https://tile-{s}.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+    name: 'OpenStreetMap FR · HOT', url: 'https://tile-{s}.openstreetmap.fr/hot/{z}/{x}/{y}.png',
     attribution: '<a href="https://www.hotosm.org/">HOT</a> · ' + france, maxNativeZoom: 19,
   },
 }
-for (const [id, name, style, path] of [
-  ['istanbul', 'İstanbul Sokak', 'city', 'Rehber'],
-  ['istanbul-air', 'İstanbul Uydu 2020', 'aerial', 'cbsc1/Uydu_2020_WM'],
-  ['istanbul-dark', 'İstanbul Gece', 'night', 'cbsc1/RehberDark'],
-  ['istanbul-gray', 'İstanbul Monokrom', 'gray', 'cbsc2/RehberGrayMap'],
+for (const [id, name, path] of [
+  ['istanbul', 'İstanbul Sokak', 'Rehber'],
+  ['istanbul-air', 'İstanbul Uydu 2020', 'cbsc1/Uydu_2020_WM'],
+  ['istanbul-dark', 'İstanbul Gece', 'cbsc1/RehberDark'],
+  ['istanbul-gray', 'İstanbul Monokrom', 'cbsc2/RehberGrayMap'],
 ]) {
   layers[id] = {
-    name, style, country: 'TR', attribution: ibb, hex: true, maxNativeZoom: 20, minNativeZoom: 10,
+    name, country: 'TR', attribution: ibb, hex: true, maxNativeZoom: 20, minNativeZoom: 10,
     bounds: [[40.75, 27.9], [41.65, 30.1]],
-    url: 'https://cbssrcache.ibb.gov.tr/' + path + '/Layers/_alllayers/L{z}/R{y}/C{x}.' + (style === 'aerial' ? 'jpg' : 'png'),
+    url: 'https://cbssrcache.ibb.gov.tr/' + path + '/Layers/_alllayers/L{z}/R{y}/C{x}.' + (id === 'istanbul-air' ? 'jpg' : 'png'),
   }
 }
 for (const [path, name, style] of [
@@ -53,20 +53,20 @@ for (const [path, name, style] of [
   ['light_nolabels', 'No labels', 'pale'], ['rastertiles/voyager', 'Voyager', 'hot'],
 ]) {
   layers['carto-' + style] = {
-    name: 'CARTO ' + name, style, attribution: carto, key: 'carto', maxNativeZoom: 19,
+    name: 'CARTO ' + name, attribution: carto, key: 'carto', maxNativeZoom: 19,
     url: (path.includes('/') ? 'https://cartodb-basemaps-{s}.global.ssl.fastly.net/' :
       'https://{s}.basemaps.cartocdn.com/') + path + '/{z}/{x}/{y}' +
       (path.endsWith('_all') ? '{r}' : '') + '.png',
   }
 }
-for (const [path, name, style] of [
-  ['cycle', 'OpenCycleMap', 'cycle'], ['transport', 'Transport', 'hot'],
-  ['transport-dark', 'Transport Dark', 'night'], ['landscape', 'Landscape', 'topo'],
-  ['outdoors', 'Outdoors', 'cycle'], ['atlas', 'Atlas', 'city'], ['pioneer', 'Pioneer', 'sand'],
-  ['neighbourhood', 'Neighbourhood', 'pale'], ['mobile-atlas', 'Mobile Atlas', 'city'],
+for (const [path, name] of [
+  ['cycle', 'OpenCycleMap'], ['transport', 'Transport'],
+  ['transport-dark', 'Transport Dark'], ['landscape', 'Landscape'],
+  ['outdoors', 'Outdoors'], ['atlas', 'Atlas'], ['pioneer', 'Pioneer'],
+  ['neighbourhood', 'Neighbourhood'], ['mobile-atlas', 'Mobile Atlas'],
 ]) {
   layers['tf-' + path] = {
-    name: 'Thunderforest ' + name, style, attribution: thunder, key: 'thunderforest', maxNativeZoom: 20,
+    name: 'Thunderforest ' + name, attribution: thunder, key: 'thunderforest', maxNativeZoom: 20,
     url: 'https://{s}.tile.thunderforest.com/' + path + '/{z}/{x}/{y}.png?apikey={key}',
   }
 }
@@ -75,12 +75,12 @@ for (const [id, name, service] of [
   ['istanbul-relief', 'İstanbul CBS Kabartma', 'CACHEGIS/KabartmaHarita'],
 ]) {
   layers[id] = {
-    ...layers.istanbul, name, style: id.endsWith('2015') ? 'aerial' : 'topo',
+    ...layers.istanbul, name,
     url: 'https://cbsproxy.ibb.gov.tr/?' + service + '/Layers/_alllayers/L{z}/R{y}/C{x}.jpg',
   }
 }
 layers.google = {
-  name: 'Google Maps', style: 'city', key: 'google', maxNativeZoom: 20,
+  name: 'Google Maps', key: 'google', maxNativeZoom: 20,
   url: 'https://www.google.com/maps/vt?lyrs=m&gl=tr&x={x}&y={y}&z={z}',
   withKey: 'https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}',
   attribution: '<a class="google-credit" href="https://maps.google.com/" translate="no">© Google Maps</a>',
@@ -90,22 +90,32 @@ for (const [id, name, server] of [
   ['waze-il', 'Waze IL', 'il-livemap-tiles1'],
 ]) {
   layers[id] = {
-    name, style: 'pale', maxNativeZoom: 19,
+    name, maxNativeZoom: 19,
     url: 'https://' + server + '.waze.com/tiles/{z}/{x}/{y}.png',
     attribution: '© <a href="https://www.waze.com/">Waze</a>',
   }
 }
 layers.yandex = {
-  name: 'Yandex Maps', style: 'hot', key: 'yandex', maxNativeZoom: 19,
+  name: 'Yandex Maps', key: 'yandex', maxNativeZoom: 19,
   // Leaflet uses spherical Web Mercator. The Yandex default is ellipsoidal.
   url: 'https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x={x}&y={y}&z={z}&scale=1&lang=tr_TR&projection=web_mercator',
   withKey: 'https://tiles.api-maps.yandex.ru/v1/tiles/?l=map&projection=web_mercator&lang={lang}&x={x}&y={y}&z={z}&apikey={key}',
   attribution: '© <a href="https://yandex.com/maps/">Yandex Maps</a>',
 }
 layers.wikimedia = {
-  name: 'Wikimedia Maps', style: 'gray', maxNativeZoom: 19,
+  name: 'Wikimedia Maps', maxNativeZoom: 19,
   url: 'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}{r}.png?lang=tr',
   attribution: '<a href="https://foundation.wikimedia.org/wiki/Policy:Maps_Terms_of_Use">Wikimedia Maps</a> · ' + osm,
+}
+
+// Identical styles share their local sample even when the tile hosts differ.
+export function layerPreview(id) {
+  if (id === 'none') return null
+  const file = {
+    osm: 'street.png', 'waze-live': 'waze.png', esri: 'esri.jpg',
+    'istanbul-air': 'istanbul-air.jpg', 'istanbul-2015': 'istanbul-2015.webp',
+  }[id] || id + '.png'
+  return '/assets/map-layers/' + file
 }
 
 // Optional per-tab overrides. Only the Thunderforest browser key is shipped.
