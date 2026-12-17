@@ -249,10 +249,6 @@ body:has(#privacy[open]) #consent-banner { display: none; }
   .consent-actions { gap: 6px; }
   .consent-actions button { padding: 7px 9px; font-size: 13px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  #consent-banner { animation: slide-in .24s ease-out; }
-  @keyframes slide-in { from { opacity: 0; transform: translateY(12px); } }
-}
 [dir=rtl] .layout { direction: ltr; }
 [dir=rtl] main, [dir=rtl] aside { direction: rtl; }
 [dir=rtl] #how li { border: none; }
