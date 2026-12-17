@@ -27,6 +27,12 @@ const locales = await Promise.all(files.map(async file => {
 const english = locales.find(l => l.data.lang === 'en').data
 for (const { data } of locales) {
   for (const key of Object.keys(english)) {
+    if (key === 'layerNames') {
+      for (const id of Object.keys(english.layerNames)) {
+        if (!data.layerNames?.[id]?.trim()) throw Error('Missing layer name ' + data.lang + '.' + id)
+      }
+      continue
+    }
     if (!data[key]?.trim() || /�|â€|Ã¢/.test(data[key])) throw Error('Check ' + data.lang + '.' + key)
   }
 }
@@ -71,14 +77,17 @@ await emit('robots.txt', render(await source('robots.txt'), { origin }))
 await emit('sitemap.xml', render(await source('sitemap.xml'), { entries }))
 
 for (const { data, canonical, path, dir, og } of locales) {
-  const fields = Object.fromEntries(Object.entries(data).map(([k, value]) => [k, escape(value)]))
+  const fields = Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v === 'string').map(([k, value]) => [k, escape(value)]))
   const options = locales.map(l => '<option lang="' + l.data.lang + '" value="' + l.path + '"' +
     (l.path === path ? ' selected' : '') + '>' + escape(l.data.name) + '</option>').join('')
   const ogLocales = locales.map(l => '<meta property="og:locale' + (og === l.og ? '' : ':alternate') +
     '" content="' + l.og + '">').join('\n  ')
   const names = new Intl.DisplayNames([data.lang], { type: 'region' })
   const world = names.of('001').replace(/^./u, letter => letter.toLocaleUpperCase(data.lang))
-  const regions = { '001': world, TR: data.lang === 'tr' ? 'Türkiye' : names.of('TR') }
+  const regions = { '001': world }
+  for (const { country } of Object.values(layers)) {
+    if (country) regions[country] = country === 'TR' && data.lang === 'tr' ? 'Türkiye' : names.of(country)
+  }
   const page = { ...fields, dir, origin, path, canonical, tileHosts, options, ogLocales,
     ...metadata(data, canonical, origin),
     alternates, ampAlternates, messages: json({ ...data, regions }) }
@@ -97,7 +106,7 @@ const options = {
 }
 const modules = (await readdir('src', { recursive: true })).map(f => f.replaceAll('\\', '/'))
   .filter(f => /\.(js|css)$/.test(f) && f !== 'sw.js').sort()
-const bundles = ['map/geo.js', 'lib/convert.js', 'lib/shapes.js']
+const bundles = ['map/geo.js', 'map/projection.js', 'lib/convert.js', 'lib/shapes.js']
 for (const bundle of [false, true]) {
   const entryPoints = modules.filter(f => bundles.includes(f) === bundle).map(f => 'src/' + f)
   const output = await build({ ...options, entryPoints, outbase: 'src', outdir: destination + '/src', format: 'esm', bundle, metafile: bundle })
@@ -112,7 +121,8 @@ const pages = locales.map(l => l.path)
 const assets = [
   ...modules.map(file => '/src/' + file), '/src/kml.js', '/src/map.js',
   '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/fflate.js', '/vendor/dm-sans.woff2',
-  ...new Set(Object.keys(layers).map(layerPreview).filter(Boolean)),
+  ...new Set(Object.entries(layers).flatMap(([id, layer]) =>
+    [layerPreview(id), layer.background && '/assets/map-layers/' + layer.background].filter(Boolean))),
   '/assets/map.svg', '/assets/hills.svg', '/assets/istanbul.kml', '/assets/logo.svg',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-180.png',
   ...pages.map(path => path + 'manifest.webmanifest'),

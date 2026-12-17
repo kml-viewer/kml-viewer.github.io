@@ -1,5 +1,21 @@
 {
   "lang": "fa",
+  "layerNames": {
+    "rail-standard": "زیرساخت",
+    "rail-maxspeed": "محدودیت سرعت",
+    "rail-signals": "علائم",
+    "rail-electrification": "برقی‌سازی",
+    "rail-gauge": "عرض خط",
+    "trail-hiking": "پیاده‌روی",
+    "trail-cycling": "دوچرخه‌سواری",
+    "trail-mtb": "دوچرخه کوهستان",
+    "trail-riding": "اسب‌سواری",
+    "trail-skating": "اسکیت",
+    "trail-slopes": "پیست اسکی",
+    "satellite": "ماهواره",
+    "hybrid": "ترکیبی",
+    "terrain": "ناهمواری‌ها"
+  },
   "addRow": "افزودن ردیف",
   "importFile": "وارد کردن",
   "overlays": "لایه‌های اضافی",

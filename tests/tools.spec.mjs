@@ -185,8 +185,12 @@ test('language navigation serves localized static HTML, RTL and local controls',
 })
 
 test('keyed layers use the matching service and clear credits on removal', async ({ page }) => {
+  await page.goto('/tr/')
+  await expect(page.locator('#drop .privacy')).toBeEnabled()
+  let session
   await page.route('https://tile.googleapis.com/**', route => {
     const url = new URL(route.request().url())
+    if (route.request().method() === 'POST') session = route.request().postDataJSON()
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' }
     if (url.pathname.includes('/2dtiles/')) {
       return route.fulfill({ headers, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' })
@@ -215,8 +219,9 @@ test('keyed layers use the matching service and clear credits on removal', async
     await page.locator('[data-layer="' + id + '"]').click()
     await expect(page.locator('.leaflet-tile-loaded[src*="' + url + '"]').first()).toHaveAttribute('src', /mock-key/)
     await expect(attribution).toContainText(credit)
-    if (id === 'yandex') await expect(page.locator('.leaflet-tile-loaded').first()).toHaveAttribute('src', /projection=web_mercator/)
+    if (id === 'yandex') await expect(page.locator('.leaflet-tile-loaded').first()).toHaveAttribute('src', /projection=web_mercator&lang=tr_TR/)
   }
+  expect(session).toMatchObject({ language: 'tr', region: 'TR' })
   await page.locator('#layers').click()
   await page.locator('[data-layer=none]').click()
   await expect(attribution).toBeEmpty()
@@ -228,12 +233,14 @@ test('direct Google, Waze and Yandex maps need no key dialog', async ({ page }) 
   await page.locator('#picker').setInputFiles({
     name: 'point.kml', mimeType: 'application/octet-stream', buffer: Buffer.from(xml),
   })
-  await expect(page.locator('[data-layer^="yandex"]')).toHaveCount(1)
+  await expect(page.locator('[data-region="Yandex"] [data-layer^="yandex"]')).toHaveCount(4)
+  await expect(page.locator('[data-layer*="traffic"]')).toHaveCount(0)
   for (const [id, url] of [
-    ['google', 'www.google.com/maps/vt?'],
+    ['google', 'www.google.com/maps/vt?lyrs=m&hl=en&gl=US'],
+    ['wikimedia', 'png?lang=en'],
     ['waze', 'worldtiles1.waze.com/tiles/'],
     ['tf-cycle', 'tile.thunderforest.com/cycle/'],
-    ['yandex', 'core-renderer-tiles.maps.yandex.net/tiles?'],
+    ['yandex', 'lang=en_US&projection=web_mercator'],
   ]) {
     await page.locator('#layers').click()
     await page.locator('[data-layer="' + id + '"]').click()
@@ -249,16 +256,7 @@ test('direct Google, Waze and Yandex maps need no key dialog', async ({ page }) 
     const address = 'x=' + Math.floor(x) + '&y=' + Math.floor(y) + '&z=' + zoom + '&'
     const tile = page.locator('img.leaflet-tile-loaded[src*="' + address + '"]').first()
     await expect(tile).toHaveAttribute('src', /projection=web_mercator/, { timeout: 15000 })
-    const marked = await tile.evaluate(async (image, { x, y }) => {
-      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
-      const canvas = document.querySelector('#map canvas')
-      const shape = canvas.getBoundingClientRect()
-      const rect = image.getBoundingClientRect()
-      const col = (rect.left + x % 1 * rect.width - shape.left) * canvas.width / shape.width
-      const row = (rect.top + y % 1 * rect.height - shape.top) * canvas.height / shape.height
-      return canvas.getContext('2d').getImageData(col, row, 1, 1).data[3]
-    }, { x, y })
-    expect(marked).toBeGreaterThan(0)
+    await expectMarker(page, address, { x, y })
   }
 })
 
@@ -278,4 +276,93 @@ test('table edits a line and keeps the polygon ring closed across filters', asyn
   const result = await readFile(await download.path(), 'utf8')
   expect(result).toContain('29.005,')
   expect(result.split('28.222,')).toHaveLength(3)
+})
+
+async function expectMarker(page, address, { x, y }) {
+  const tile = page.locator('#map img.leaflet-tile-loaded[src*="' + address + '"]').first()
+  await expect(tile).toBeVisible({ timeout: 15000 })
+  const marked = await tile.evaluate(async (image, { x, y }) => {
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+    const canvas = document.querySelector('#map canvas')
+    const shape = canvas.getBoundingClientRect()
+    const rect = image.getBoundingClientRect()
+    const col = (rect.left + x % 1 * rect.width - shape.left) * canvas.width / shape.width
+    const row = (rect.top + y % 1 * rect.height - shape.top) * canvas.height / shape.height
+    return canvas.getContext('2d').getImageData(col, row, 1, 1).data[3]
+  }, { x, y })
+  expect(marked).toBeGreaterThan(0)
+}
+
+test('filter and combine transport overlays, retain them in the editor and clear them with No basemap', async ({ page }) => {
+  await page.locator('#sample').click()
+  await page.locator('#layers').click()
+  await page.locator('[data-layer="google-hybrid"]').click()
+  await expect(page.locator('#map .leaflet-tile-loaded[src*="lyrs=y"]').first()).toBeVisible()
+  await page.locator('#layers').click()
+  await page.locator('#show-overlays').click()
+  await page.locator('#layer-search').fill('railway')
+  await expect(page.locator('#cards button:visible')).toHaveCount(5)
+  await page.locator('[data-layer="rail-standard"]').click()
+  await page.locator('#layer-search').fill('Cycling')
+  await page.locator('[data-layer="trail-cycling"]').click()
+  await page.locator('#gallery .icon').click()
+  for (const name of ['#map', '#mini-map']) {
+    if (name === '#mini-map') await page.locator('#edit').click()
+    const panel = page.locator(name)
+    await expect(panel.locator('img.leaflet-tile-loaded[src*="openrailwaymap.org/standard/"]').first()).toBeVisible()
+    await expect(panel.locator('img.leaflet-tile-loaded[src*="waymarkedtrails.org/cycling/"]').first()).toBeVisible()
+    await expect(panel.locator('.leaflet-control-attribution')).toContainText('OpenRailwayMap')
+  }
+  await page.locator('#editor .dismiss').click()
+  await page.locator('#layers').click()
+  await page.locator('[data-layer="none"]').click()
+  await expect(page.locator('#map .leaflet-tile')).toHaveCount(0)
+  await expect(page.locator('#map .leaflet-control-attribution')).toBeEmpty()
+  await page.locator('#layers').click()
+  await page.locator('#show-overlays').click()
+  await page.locator('[data-layer="rail-standard"]').click()
+  await page.locator('#gallery .icon').click()
+  await expect(page.locator('#map .leaflet-tile').first()).toBeVisible()
+  await page.locator('#close').click()
+  await page.locator('#drop .privacy').click()
+  await expect(page.locator('#preference')).toHaveValue('none')
+  await page.locator('#privacy-apply').click()
+  await page.locator('#sample').click()
+  await expect(page.locator('#count')).toHaveText('6 features')
+  await expect(page.locator('#map .leaflet-tile')).toHaveCount(0)
+})
+
+test('satellite projection aligns with a KML marker and hybrid labels are removable', async ({ page }) => {
+  await page.locator('#picker').setInputFiles({
+    name: 'point.kml', mimeType: 'application/octet-stream', buffer: Buffer.from(xml),
+  })
+  await page.locator('#layers').click()
+  await page.locator('[data-layer="yandex-hybrid"]').click()
+  await expect(page.locator('#map .leaflet-tile-loaded[src*="l=skl"]').first()).toBeVisible()
+  const lat = 40 * Math.PI / 180
+  const e = 0.08181919084262149
+  const x = (30 + 180) / 360 * 65536
+  const y = (1 - (Math.asinh(Math.tan(lat)) - e * Math.atanh(e * Math.sin(lat))) / Math.PI) / 2 * 65536
+  const address = 'l=sat&x=' + Math.floor(x) + '&y=' + Math.floor(y) + '&z=16'
+  await expectMarker(page, address, { x, y })
+  await page.locator('#layers').click()
+  await page.locator('[data-layer="bing-aerial"]').click()
+  await expect(page.locator('#map img[src*="sat01."], #map img[src*="l=skl"]')).toHaveCount(0)
+  await expect(page.locator('#map .leaflet-tile-loaded').first()).toHaveAttribute('src', /comp\/ch\/[0-3]{16}\?mkt=en-US&.*it=A/)
+})
+
+test('China regional tiles use the correct offset and inverted Tencent row', async ({ page }) => {
+  await page.locator('#picker').setInputFiles({
+    name: 'beijing.kml', mimeType: 'application/octet-stream', buffer: Buffer.from(xml.replace('30,40,7','116.404,39.915,7')),
+  })
+  // Known WGS84 reference point and corresponding GCJ-02 coordinates.
+  const x = (116.410244499 + 180) / 360 * 65536
+  const y = (1 - Math.asinh(Math.tan(39.91640428 * Math.PI / 180)) / Math.PI) / 2 * 65536
+  for (const id of ['amap', 'tencent']) {
+    await page.locator('#layers').click()
+    await page.locator('[data-layer="' + id + '"]').click()
+    const row = id === 'amap' ? Math.floor(y) : 65535 - Math.floor(y)
+    await expectMarker(page, 'x=' + Math.floor(x) + '&y=' + row, { x, y })
+    if (id === 'amap') await expect(page.locator('#map .leaflet-tile-loaded').first()).toHaveAttribute('src', /lang=en&size=1&scale=1/)
+  }
 })

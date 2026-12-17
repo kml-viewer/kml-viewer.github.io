@@ -4,7 +4,7 @@
 
 The application reads and edits files in memory. It has no file upload endpoint. The service worker has an explicit allowlist of application files and excludes user documents, search results and map tiles. The host still serves the application and receives ordinary page requests.
 
-For sensitive data, choose **Map privacy → No basemap** before opening the file. Online basemap providers see your IP address and the tiles covering the area in view. **Find a place** sends the search text to [Photon](https://github.com/komoot/photon) after you type at least three characters and pause for 450 milliseconds. The separate **Features** search stays on your device. When opening an HTTPS link the browser contacts that server directly.
+For sensitive data, choose **Map privacy → No basemap** before opening the file. Selecting this option clears active overlays. Online basemap and overlay providers see your IP address and the tiles covering the area in view. Re-enabling an overlay also enables its network requests. **Find a place** sends the search text to [Photon](https://github.com/komoot/photon) after you type at least three characters and pause for 450 milliseconds. The separate **Features** search stays on your device. When opening an HTTPS link the browser contacts that server directly.
 
 ## Optional analytics
 

@@ -1,5 +1,21 @@
 {
   "lang": "nl",
+  "layerNames": {
+    "rail-standard": "Infrastructuur",
+    "rail-maxspeed": "Snelheidslimieten",
+    "rail-signals": "Seinen",
+    "rail-electrification": "Elektrificatie",
+    "rail-gauge": "Spoorwijdte",
+    "trail-hiking": "Wandelen",
+    "trail-cycling": "Fietsen",
+    "trail-mtb": "Mountainbiken",
+    "trail-riding": "Paardrijden",
+    "trail-skating": "Skeeleren",
+    "trail-slopes": "Skipistes",
+    "satellite": "Satelliet",
+    "hybrid": "Hybride",
+    "terrain": "Terrein"
+  },
   "addRow": "Rij toevoegen",
   "importFile": "Importeren",
   "overlays": "Extra kaartlagen",

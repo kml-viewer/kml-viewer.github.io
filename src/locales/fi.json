@@ -1,5 +1,21 @@
 {
   "lang": "fi",
+  "layerNames": {
+    "rail-standard": "Infrastruktuuri",
+    "rail-maxspeed": "Nopeusrajoitukset",
+    "rail-signals": "Opastimet",
+    "rail-electrification": "Sähköistys",
+    "rail-gauge": "Raideleveys",
+    "trail-hiking": "Patikointi",
+    "trail-cycling": "Pyöräily",
+    "trail-mtb": "Maastopyöräily",
+    "trail-riding": "Ratsastus",
+    "trail-skating": "Rullaluistelu",
+    "trail-slopes": "Laskettelurinteet",
+    "satellite": "Satelliitti",
+    "hybrid": "Hybridi",
+    "terrain": "Maasto"
+  },
   "addRow": "Lisää rivi",
   "importFile": "Tuo",
   "overlays": "Lisätasot",

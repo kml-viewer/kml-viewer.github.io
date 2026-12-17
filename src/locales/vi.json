@@ -1,5 +1,21 @@
 {
   "lang": "vi",
+  "layerNames": {
+    "rail-standard": "Hạ tầng",
+    "rail-maxspeed": "Giới hạn tốc độ",
+    "rail-signals": "Tín hiệu",
+    "rail-electrification": "Điện khí hóa",
+    "rail-gauge": "Khổ đường ray",
+    "trail-hiking": "Đi bộ",
+    "trail-cycling": "Đạp xe",
+    "trail-mtb": "Xe đạp địa hình",
+    "trail-riding": "Cưỡi ngựa",
+    "trail-skating": "Trượt patin",
+    "trail-slopes": "Đường trượt tuyết",
+    "satellite": "Vệ tinh",
+    "hybrid": "Kết hợp",
+    "terrain": "Địa hình"
+  },
   "addRow": "Thêm hàng",
   "importFile": "Nhập",
   "overlays": "Lớp phủ",

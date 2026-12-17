@@ -1,5 +1,21 @@
 {
   "lang": "hi",
+  "layerNames": {
+    "rail-standard": "बुनियादी ढाँचा",
+    "rail-maxspeed": "गति सीमा",
+    "rail-signals": "सिग्नल",
+    "rail-electrification": "विद्युतीकरण",
+    "rail-gauge": "पटरी की चौड़ाई",
+    "trail-hiking": "पैदल यात्रा",
+    "trail-cycling": "साइकिल",
+    "trail-mtb": "माउंटेन बाइक",
+    "trail-riding": "घुड़सवारी",
+    "trail-skating": "स्केटिंग",
+    "trail-slopes": "स्की ढलान",
+    "satellite": "उपग्रह",
+    "hybrid": "हाइब्रिड",
+    "terrain": "भूभाग"
+  },
   "addRow": "पंक्ति जोड़ें",
   "importFile": "आयात करें",
   "overlays": "अतिरिक्त परतें",

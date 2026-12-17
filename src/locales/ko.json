@@ -1,5 +1,21 @@
 {
   "lang": "ko",
+  "layerNames": {
+    "rail-standard": "철도 시설",
+    "rail-maxspeed": "속도 제한",
+    "rail-signals": "신호",
+    "rail-electrification": "전철화",
+    "rail-gauge": "궤간",
+    "trail-hiking": "하이킹",
+    "trail-cycling": "자전거",
+    "trail-mtb": "산악자전거",
+    "trail-riding": "승마",
+    "trail-skating": "인라인스케이트",
+    "trail-slopes": "스키장",
+    "satellite": "위성",
+    "hybrid": "하이브리드",
+    "terrain": "지형"
+  },
   "addRow": "행 추가",
   "importFile": "가져오기",
   "overlays": "오버레이",

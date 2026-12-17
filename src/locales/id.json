@@ -1,5 +1,21 @@
 {
   "lang": "id",
+  "layerNames": {
+    "rail-standard": "Infrastruktur",
+    "rail-maxspeed": "Batas kecepatan",
+    "rail-signals": "Sinyal",
+    "rail-electrification": "Elektrifikasi",
+    "rail-gauge": "Lebar rel",
+    "trail-hiking": "Mendaki",
+    "trail-cycling": "Bersepeda",
+    "trail-mtb": "Sepeda gunung",
+    "trail-riding": "Berkuda",
+    "trail-skating": "Sepatu roda",
+    "trail-slopes": "Jalur ski",
+    "satellite": "Satelit",
+    "hybrid": "Hibrida",
+    "terrain": "Medan"
+  },
   "addRow": "Tambah baris",
   "importFile": "Impor",
   "overlays": "Lapisan tambahan",

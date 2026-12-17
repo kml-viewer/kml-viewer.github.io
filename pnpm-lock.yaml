@@ -29,6 +29,9 @@ importers:
       fflate:
         specifier: 0.8.4
         version: 0.8.4
+      gcoord:
+        specifier: 1.0.8
+        version: 1.0.8
       leaflet:
         specifier: 1.9.4
         version: 1.9.4
@@ -287,6 +290,10 @@ packages:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
+
+  gcoord@1.0.8:
+    resolution: {integrity: sha512-bAXSEz9ezcFKHpLWUrOWaNRxH1l1SB3gjFseG9af5GCCrHRdMkEpC80+hhlK/RoAkpuXqtUNSlIeC45dbQBDCw==}
+    engines: {node: '>=16.11.0'}
 
   glob-parent@5.1.2:
     resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
@@ -588,6 +595,8 @@ snapshots:
 
   fsevents@2.3.3:
     optional: true
+
+  gcoord@1.0.8: {}
 
   glob-parent@5.1.2:
     dependencies:

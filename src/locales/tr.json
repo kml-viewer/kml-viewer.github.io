@@ -1,5 +1,21 @@
 {
   "lang": "tr",
+  "layerNames": {
+    "rail-standard": "Demiryolu ağı",
+    "rail-maxspeed": "Hız sınırları",
+    "rail-signals": "Sinyaller",
+    "rail-electrification": "Elektrifikasyon",
+    "rail-gauge": "Ray açıklığı",
+    "trail-hiking": "Yürüyüş",
+    "trail-cycling": "Bisiklet",
+    "trail-mtb": "Dağ bisikleti",
+    "trail-riding": "Atlı rotalar",
+    "trail-skating": "Paten",
+    "trail-slopes": "Kayak pistleri",
+    "satellite": "Uydu",
+    "hybrid": "Hibrit",
+    "terrain": "Arazi"
+  },
   "addRow": "Satır ekle",
   "importFile": "İçe aktar",
   "overlays": "Ek katmanlar",

@@ -1,10 +1,20 @@
 import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
+import { mapLanguage } from '../src/map/language.js'
 
 const origin = 'https://kml-viewer.github.io/'
 const read = file => readFile('dist/' + file, 'utf8')
 const languages = (await readdir('src/locales')).filter(s => s.endsWith('.json')).map(s => s.slice(0, -5))
 assert.ok(languages.includes('en') && languages.length >= 35)
+for (const input of [null, {}, ['tr'], 'xx', 'constructor', '__proto__', 'tr&key=bad', 'en_US']) {
+  assert.deepEqual(mapLanguage(input), mapLanguage('en'))
+}
+assert.equal(mapLanguage('de').yandex, 'en_US')
+assert.equal(mapLanguage('ru').yandex, 'ru_RU')
+assert.equal(mapLanguage('uk').yandex, 'uk_UA')
+assert.equal(mapLanguage('zh').amap, 'zh_cn')
+assert.equal(mapLanguage('az').market, 'en-US')
+assert.equal(mapLanguage('nb').google, 'no')
 const variants = new Map(languages.map(code => [code, origin + (code === 'en' ? '' : code + '/')]))
 const sitemap = await read('sitemap.xml')
 const entries = [...sitemap.matchAll(/<url>([\s\S]+?)<\/url>/g)].map(m => m[1])
@@ -12,6 +22,13 @@ assert.equal(entries.length, variants.size)
 assert.equal((await read('robots.txt')).trim(), 'User-agent: *\nAllow: /\n\nSitemap: ' + origin + 'sitemap.xml')
 const titles = new Set()
 for (const [lang, url] of variants) {
+  const locale = mapLanguage(lang)
+  assert.equal(locale.lang, lang)
+  assert.match(locale.region, /^[A-Z]{2}$/)
+  assert.match(locale.google, /^[a-z]{2}(-CN)?$/)
+  assert.match(locale.market, /^[a-z]{2}-[A-Z]{2}$/)
+  assert.match(locale.yandex, /^(en_US|tr_TR|ru_RU|uk_UA)$/)
+  assert.match(locale.amap, /^(en|zh_cn)$/)
   const dir = url.slice(origin.length)
   const html = await read(dir + 'index.html')
   const amp = await read(dir + 'amp/index.html')

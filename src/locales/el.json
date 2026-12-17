@@ -1,5 +1,21 @@
 {
   "lang": "el",
+  "layerNames": {
+    "rail-standard": "Υποδομές",
+    "rail-maxspeed": "Όρια ταχύτητας",
+    "rail-signals": "Σήματα",
+    "rail-electrification": "Ηλεκτροκίνηση",
+    "rail-gauge": "Εύρος γραμμής",
+    "trail-hiking": "Πεζοπορία",
+    "trail-cycling": "Ποδηλασία",
+    "trail-mtb": "Ορεινή ποδηλασία",
+    "trail-riding": "Ιππασία",
+    "trail-skating": "Πατίνια",
+    "trail-slopes": "Πίστες σκι",
+    "satellite": "Δορυφόρος",
+    "hybrid": "Υβριδικός",
+    "terrain": "Έδαφος"
+  },
   "addRow": "Προσθήκη γραμμής",
   "importFile": "Εισαγωγή",
   "overlays": "Πρόσθετα επίπεδα",

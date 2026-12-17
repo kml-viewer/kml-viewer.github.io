@@ -1,5 +1,21 @@
 {
   "lang": "ro",
+  "layerNames": {
+    "rail-standard": "Infrastructură",
+    "rail-maxspeed": "Limite de viteză",
+    "rail-signals": "Semnale",
+    "rail-electrification": "Electrificare",
+    "rail-gauge": "Ecartament",
+    "trail-hiking": "Drumeții",
+    "trail-cycling": "Ciclism",
+    "trail-mtb": "Ciclism montan",
+    "trail-riding": "Echitație",
+    "trail-skating": "Role",
+    "trail-slopes": "Pârtii de schi",
+    "satellite": "Satelit",
+    "hybrid": "Hibrid",
+    "terrain": "Relief"
+  },
   "addRow": "Adaugă rând",
   "importFile": "Importă",
   "overlays": "Straturi suplimentare",

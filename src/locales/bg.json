@@ -1,5 +1,21 @@
 {
   "lang": "bg",
+  "layerNames": {
+    "rail-standard": "Инфраструктура",
+    "rail-maxspeed": "Скорост",
+    "rail-signals": "Сигнали",
+    "rail-electrification": "Електрификация",
+    "rail-gauge": "Междурелсие",
+    "trail-hiking": "Преходи",
+    "trail-cycling": "Колоездене",
+    "trail-mtb": "Планинско колоездене",
+    "trail-riding": "Конна езда",
+    "trail-skating": "Ролери",
+    "trail-slopes": "Ски писти",
+    "satellite": "Сателит",
+    "hybrid": "Хибрид",
+    "terrain": "Релеф"
+  },
   "addRow": "Добави ред",
   "importFile": "Импортиране",
   "overlays": "Допълнителни слоеве",

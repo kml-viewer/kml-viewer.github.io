@@ -124,6 +124,13 @@
               <h2 id="gallery-title">{{provider}}</h2>
               <button class="icon" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
             </div>
+            <div class="layer-nav">
+              <div>
+                <button id="show-maps" aria-pressed="true">{{provider}}</button>
+                <button id="show-overlays" aria-pressed="false">{{overlays}} <span></span></button>
+              </div>
+              <input type="search" id="layer-search" aria-label="{{search}}" placeholder="{{search}}">
+            </div>
             <input type="hidden" id="provider">
             <details>
               <summary>{{key}}</summary>
@@ -131,9 +138,13 @@
               <button id="apply-keys" class="btn">{{save}}</button>
             </details>
             <div id="cards"></div>
+            <p id="no-layers" hidden>{{empty}}</p>
             <p class="map-credits" dir="ltr">
               © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a>,
-              OSM France, OpenTopoMap, CARTO, Thunderforest, İBB, Esri, Google, Waze, Yandex, Wikimedia
+              OSM France, OpenTopoMap, CARTO, Thunderforest, İBB, Esri, Google, Waze, Yandex, Wikimedia, Bing, AutoNavi, Tencent, MTBmap.cz, MeMoMaps,
+              OpenSeaMap, OpenSnowMap, Waymarked Trails,
+              <a href="https://www.openrailwaymap.org/" target="_blank" rel="noopener">OpenRailwayMap</a>
+              (<a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>)
             </p>
           </section>
           <div id="list-panel" hidden>

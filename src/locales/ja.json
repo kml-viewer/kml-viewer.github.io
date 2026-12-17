@@ -1,5 +1,21 @@
 {
   "lang": "ja",
+  "layerNames": {
+    "rail-standard": "鉄道設備",
+    "rail-maxspeed": "速度制限",
+    "rail-signals": "信号",
+    "rail-electrification": "電化",
+    "rail-gauge": "軌間",
+    "trail-hiking": "ハイキング",
+    "trail-cycling": "自転車",
+    "trail-mtb": "マウンテンバイク",
+    "trail-riding": "乗馬",
+    "trail-skating": "インラインスケート",
+    "trail-slopes": "スキーコース",
+    "satellite": "衛星写真",
+    "hybrid": "ハイブリッド",
+    "terrain": "地形"
+  },
   "addRow": "行を追加",
   "importFile": "インポート",
   "overlays": "オーバーレイ",

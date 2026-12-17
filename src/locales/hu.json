@@ -1,5 +1,21 @@
 {
   "lang": "hu",
+  "layerNames": {
+    "rail-standard": "Infrastruktúra",
+    "rail-maxspeed": "Sebességhatárok",
+    "rail-signals": "Jelzők",
+    "rail-electrification": "Villamosítás",
+    "rail-gauge": "Nyomtáv",
+    "trail-hiking": "Túrázás",
+    "trail-cycling": "Kerékpározás",
+    "trail-mtb": "Hegyi kerékpár",
+    "trail-riding": "Lovaglás",
+    "trail-skating": "Görkorcsolya",
+    "trail-slopes": "Sípályák",
+    "satellite": "Műhold",
+    "hybrid": "Hibrid",
+    "terrain": "Domborzat"
+  },
   "addRow": "Sor hozzáadása",
   "importFile": "Importálás",
   "overlays": "További rétegek",

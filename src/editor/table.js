@@ -74,7 +74,7 @@ function vertices(node) {
   return result
 }
 
-export function editTable(current, original, features, provider, apply, filename, chooseEntry) {
+export function editTable(current, original, features, provider, apply, filename, chooseEntry, overlays) {
   const dialog = $('#editor')
   const error = dialog.querySelector('[role=alert]')
   const filter = $('#filter-rows')
@@ -186,7 +186,7 @@ export function editTable(current, original, features, provider, apply, filename
     render(focus)
   }
   load(current, features)
-  tiles.setProvider(provider)
+  tiles.setProvider(provider, overlays)
   filter.oninput = () => render()
   $('#reset').onclick = () => load(original, parseKml(original).features)
   const picker = $('#import-picker')

@@ -1,5 +1,21 @@
 {
   "lang": "cs",
+  "layerNames": {
+    "rail-standard": "Infrastruktura",
+    "rail-maxspeed": "Rychlostní limity",
+    "rail-signals": "Návěstidla",
+    "rail-electrification": "Elektrifikace",
+    "rail-gauge": "Rozchod",
+    "trail-hiking": "Pěší turistika",
+    "trail-cycling": "Cyklistika",
+    "trail-mtb": "Horská kola",
+    "trail-riding": "Jezdectví",
+    "trail-skating": "Bruslení",
+    "trail-slopes": "Sjezdovky",
+    "satellite": "Satelitní",
+    "hybrid": "Hybridní",
+    "terrain": "Terén"
+  },
   "addRow": "Přidat řádek",
   "importFile": "Importovat",
   "overlays": "Překryvné vrstvy",

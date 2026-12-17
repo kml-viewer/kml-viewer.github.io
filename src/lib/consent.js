@@ -33,7 +33,8 @@ export function setupConsent(gallery, canReload, beforeReload) {
     if (reload && !canReload()) return
     banner.hidden = true
     if (settings.open) {
-      if (provider.value !== preference.value) gallery.select(preference.value)
+      // Reapplying a blank background must also clear manually enabled overlays.
+      if (provider.value !== preference.value || preference.value === 'none') gallery.select(preference.value)
       settings.close()
     }
     if (!supported) return

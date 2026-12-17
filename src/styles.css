@@ -380,6 +380,13 @@ body:has(#privacy[open]) #consent-banner { display: none; }
 }
 .gallery-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; background: var(--page); padding: 10px 0 6px; }
 .gallery-bar h2 { font-size: 18px; }
+.layer-nav { position: sticky; top: 54px; z-index: 1; background: var(--page); padding: 4px 0 6px; }
+.layer-nav > div { display: flex; background: var(--faint); padding: 3px; border-radius: 9px; gap: 3px; }
+.layer-nav button { flex: 1; padding: 7px 4px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--body); overflow-wrap: anywhere; }
+.layer-nav [aria-pressed=true] { background: var(--page); box-shadow: 0 1px 5px #153a3024; color: var(--accent); }
+#layer-search { margin: 9px 0 0; width: 100%; padding: 8px 10px; font-size: 14px; border-radius: 8px; border: 1px solid var(--border); }
+#no-layers { font-size: 14px; text-align: center; margin: 16px 0; }
+#cards button { scroll-margin-block: 170px 16px; }
 #gallery summary { color: var(--body); padding: 5px 0 9px; font-size: 13px; }
 #keys label { display: flex; align-items: center; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
 #keys input { padding: 7px; width: 60%; border: 1px solid var(--border); border-radius: 6px; }
@@ -394,11 +401,17 @@ body:has(#privacy[open]) #consent-banner { display: none; }
 #cards button[aria-pressed=true] { background: var(--mint); border-color: var(--accent); }
 .preview {
   position: relative; width: 100%; aspect-ratio: 1; overflow: hidden;
-  border-radius: 7px; border: 1px solid #32473e26; background: var(--faint);
+  border-radius: 7px; border: 1px solid #32473e26; background: var(--faint) center / cover;
 }
 .preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .map-credits { margin: 12px 0 0; color: var(--body); font-size: 11px; line-height: 1.5; }
 .map-credits a { text-decoration: underline; }
+[data-overlay] .preview { background-color: #eef2ed; }
+[data-overlay] [aria-pressed=true] .preview::after {
+  content: "✓"; position: absolute; top: 4px; inset-inline-end: 4px; border-radius: 50%;
+  background: #08785f; color: white; height: 22px; width: 22px; line-height: 22px;
+}
+@media (max-height: 590px) { .layer-nav { position: static; } }
 .preview.empty { background: radial-gradient(#a7beba 1px, var(--faint) 1px) 0 0 / 9px 9px; }
 [dir=rtl] .layout { direction: ltr; }
 [dir=rtl] main, [dir=rtl] aside { direction: rtl; }

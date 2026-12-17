@@ -1,12 +1,11 @@
 // The official 2D Tiles API requires a session and a credit for the visible area.
-export async function googleRoadmap(map, key, signal, show, unavailable) {
+export async function googleTiles(map, key, sessionOptions, locale, signal, show, unavailable) {
   const endpoint = 'https://tile.googleapis.com/'
   const auth = new URLSearchParams({ key })
-  const locale = new Intl.Locale(document.documentElement.lang).maximize()
   const response = await fetch(endpoint + 'v1/createSession?' + auth, {
     method: 'POST', signal, credentials: 'omit',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mapType: 'roadmap', language: locale.language, region: locale.region }),
+    body: JSON.stringify({ mapType: 'roadmap', ...sessionOptions, language: locale.lang, region: locale.region }),
   })
   if (!response.ok) throw Error('Map session')
   const { session } = await response.json()

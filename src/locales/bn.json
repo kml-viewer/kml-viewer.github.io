@@ -1,5 +1,21 @@
 {
   "lang": "bn",
+  "layerNames": {
+    "rail-standard": "অবকাঠামো",
+    "rail-maxspeed": "গতিসীমা",
+    "rail-signals": "সংকেত",
+    "rail-electrification": "বিদ্যুতায়ন",
+    "rail-gauge": "রেলগেজ",
+    "trail-hiking": "হাইকিং",
+    "trail-cycling": "সাইক্লিং",
+    "trail-mtb": "মাউন্টেন বাইক",
+    "trail-riding": "ঘোড়ায় চড়া",
+    "trail-skating": "স্কেটিং",
+    "trail-slopes": "স্কি পথ",
+    "satellite": "উপগ্রহ",
+    "hybrid": "হাইব্রিড",
+    "terrain": "ভূপ্রকৃতি"
+  },
   "addRow": "সারি যোগ করুন",
   "importFile": "আমদানি",
   "overlays": "অতিরিক্ত স্তর",

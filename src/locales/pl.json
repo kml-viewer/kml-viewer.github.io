@@ -1,5 +1,21 @@
 {
   "lang": "pl",
+  "layerNames": {
+    "rail-standard": "Infrastruktura",
+    "rail-maxspeed": "Limity prędkości",
+    "rail-signals": "Sygnalizacja",
+    "rail-electrification": "Elektryfikacja",
+    "rail-gauge": "Rozstaw torów",
+    "trail-hiking": "Turystyka piesza",
+    "trail-cycling": "Rower",
+    "trail-mtb": "Kolarstwo górskie",
+    "trail-riding": "Jazda konna",
+    "trail-skating": "Rolki",
+    "trail-slopes": "Trasy narciarskie",
+    "satellite": "Satelita",
+    "hybrid": "Hybryda",
+    "terrain": "Teren"
+  },
   "addRow": "Dodaj wiersz",
   "importFile": "Importuj",
   "overlays": "Nakładki",

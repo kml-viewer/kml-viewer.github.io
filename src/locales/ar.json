@@ -1,5 +1,21 @@
 {
   "lang": "ar",
+  "layerNames": {
+    "rail-standard": "البنية التحتية",
+    "rail-maxspeed": "حدود السرعة",
+    "rail-signals": "الإشارات",
+    "rail-electrification": "الكهربة",
+    "rail-gauge": "عرض السكة",
+    "trail-hiking": "المشي",
+    "trail-cycling": "ركوب الدراجات",
+    "trail-mtb": "الدراجات الجبلية",
+    "trail-riding": "ركوب الخيل",
+    "trail-skating": "التزلج بالعجلات",
+    "trail-slopes": "منحدرات التزلج",
+    "satellite": "صور الأقمار الصناعية",
+    "hybrid": "هجين",
+    "terrain": "التضاريس"
+  },
   "addRow": "إضافة صف",
   "importFile": "استيراد",
   "overlays": "طبقات إضافية",

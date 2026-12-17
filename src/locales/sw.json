@@ -1,5 +1,21 @@
 {
   "lang": "sw",
+  "layerNames": {
+    "rail-standard": "Miundombinu",
+    "rail-maxspeed": "Vikomo vya kasi",
+    "rail-signals": "Ishara",
+    "rail-electrification": "Umeme",
+    "rail-gauge": "Upana wa reli",
+    "trail-hiking": "Matembezi",
+    "trail-cycling": "Baiskeli",
+    "trail-mtb": "Baiskeli za milimani",
+    "trail-riding": "Kupanda farasi",
+    "trail-skating": "Sketi za magurudumu",
+    "trail-slopes": "Miteremko ya kuteleza",
+    "satellite": "Setilaiti",
+    "hybrid": "Mseto",
+    "terrain": "Mandhari"
+  },
   "addRow": "Ongeza safu mlalo",
   "importFile": "Leta",
   "overlays": "Tabaka za ziada",

@@ -1,5 +1,21 @@
 {
   "lang": "ru",
+  "layerNames": {
+    "rail-standard": "Инфраструктура",
+    "rail-maxspeed": "Скорость",
+    "rail-signals": "Сигналы",
+    "rail-electrification": "Электрификация",
+    "rail-gauge": "Ширина колеи",
+    "trail-hiking": "Пешие маршруты",
+    "trail-cycling": "Веломаршруты",
+    "trail-mtb": "Горный велосипед",
+    "trail-riding": "Конные маршруты",
+    "trail-skating": "Ролики",
+    "trail-slopes": "Лыжные трассы",
+    "satellite": "Спутник",
+    "hybrid": "Гибрид",
+    "terrain": "Рельеф"
+  },
   "addRow": "Добавить строку",
   "importFile": "Импорт",
   "overlays": "Дополнительные слои",

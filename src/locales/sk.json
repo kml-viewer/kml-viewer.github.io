@@ -1,5 +1,21 @@
 {
   "lang": "sk",
+  "layerNames": {
+    "rail-standard": "Infraštruktúra",
+    "rail-maxspeed": "Rýchlostné limity",
+    "rail-signals": "Návestidlá",
+    "rail-electrification": "Elektrifikácia",
+    "rail-gauge": "Rozchod",
+    "trail-hiking": "Pešia turistika",
+    "trail-cycling": "Cyklistika",
+    "trail-mtb": "Horské bicykle",
+    "trail-riding": "Jazda na koni",
+    "trail-skating": "Korčuľovanie",
+    "trail-slopes": "Zjazdovky",
+    "satellite": "Satelit",
+    "hybrid": "Hybrid",
+    "terrain": "Terén"
+  },
   "addRow": "Pridať riadok",
   "importFile": "Importovať",
   "overlays": "Prekryvné vrstvy",

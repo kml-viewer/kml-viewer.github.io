@@ -53,7 +53,7 @@ function showDocument(data, createMap, name) {
   viewer = createMap(features, provider.value, index => {
     cancelLoading()
     editPlacemark(current, index, applyChanges)
-  })
+  }, gallery.overlays)
   $('#features').focus({ preventScroll: true })
   notify(data.skipped ? t.skipped + ' ' + data.skipped : '')
 }
@@ -127,7 +127,7 @@ $('#edit').onclick = async () => {
   cancelLoading()
   const id = request
   const { editTable } = await import('./editor/table.js')
-  if (id === request) editTable(current, original, features, provider.value, applyChanges, $('#filename').textContent, chooseEntry)
+  if (id === request) editTable(current, original, features, provider.value, applyChanges, $('#filename').textContent, chooseEntry, gallery.overlays)
 }
 async function applyChanges(data) {
   const { createMap } = await import('./map/map.js')
@@ -266,7 +266,7 @@ document.addEventListener('keydown', event => {
   }
 })
 
-const gallery = setupGallery(id => viewer?.setProvider(id))
+const gallery = setupGallery((id, overlays) => viewer?.setProvider(id, overlays))
 const resetSearch = setupSearch(place => viewer.locate(place), () => {
   toggleList(false)
   gallery.close()

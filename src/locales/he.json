@@ -1,5 +1,21 @@
 {
   "lang": "he",
+  "layerNames": {
+    "rail-standard": "תשתיות",
+    "rail-maxspeed": "מגבלות מהירות",
+    "rail-signals": "איתות",
+    "rail-electrification": "חשמול",
+    "rail-gauge": "רוחב מסילה",
+    "trail-hiking": "טיולים רגליים",
+    "trail-cycling": "אופניים",
+    "trail-mtb": "אופני הרים",
+    "trail-riding": "רכיבה על סוסים",
+    "trail-skating": "גלגיליות",
+    "trail-slopes": "מסלולי סקי",
+    "satellite": "לוויין",
+    "hybrid": "משולב",
+    "terrain": "תבליט"
+  },
   "addRow": "הוספת שורה",
   "importFile": "ייבוא",
   "overlays": "שכבות נוספות",

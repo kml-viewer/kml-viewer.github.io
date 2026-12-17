@@ -1,5 +1,21 @@
 {
   "lang": "de",
+  "layerNames": {
+    "rail-standard": "Infrastruktur",
+    "rail-maxspeed": "Tempolimits",
+    "rail-signals": "Signale",
+    "rail-electrification": "Elektrifizierung",
+    "rail-gauge": "Spurweite",
+    "trail-hiking": "Wandern",
+    "trail-cycling": "Radfahren",
+    "trail-mtb": "Mountainbike",
+    "trail-riding": "Reiten",
+    "trail-skating": "Inlineskaten",
+    "trail-slopes": "Skipisten",
+    "satellite": "Satellit",
+    "hybrid": "Hybrid",
+    "terrain": "Gelände"
+  },
   "addRow": "Zeile hinzufügen",
   "importFile": "Importieren",
   "overlays": "Zusatzebenen",

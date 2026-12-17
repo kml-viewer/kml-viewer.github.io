@@ -1,5 +1,21 @@
 {
   "lang": "az",
+  "layerNames": {
+    "rail-standard": "İnfrastruktur",
+    "rail-maxspeed": "Sürət hədləri",
+    "rail-signals": "Siqnallar",
+    "rail-electrification": "Elektrikləşdirmə",
+    "rail-gauge": "Rels aralığı",
+    "trail-hiking": "Piyada yürüş",
+    "trail-cycling": "Velosiped",
+    "trail-mtb": "Dağ velosipedi",
+    "trail-riding": "At sürmə",
+    "trail-skating": "Rolik",
+    "trail-slopes": "Xizək yolları",
+    "satellite": "Peyk",
+    "hybrid": "Hibrid",
+    "terrain": "Relyef"
+  },
   "addRow": "Sətir əlavə et",
   "importFile": "İdxal et",
   "overlays": "Əlavə qatlar",

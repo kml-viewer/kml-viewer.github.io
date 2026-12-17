@@ -1,5 +1,21 @@
 {
   "lang": "da",
+  "layerNames": {
+    "rail-standard": "Infrastruktur",
+    "rail-maxspeed": "Hastighedsgrænser",
+    "rail-signals": "Signaler",
+    "rail-electrification": "Elektrificering",
+    "rail-gauge": "Sporvidde",
+    "trail-hiking": "Vandring",
+    "trail-cycling": "Cykling",
+    "trail-mtb": "Mountainbike",
+    "trail-riding": "Ridning",
+    "trail-skating": "Rulleskøjter",
+    "trail-slopes": "Skiløjper",
+    "satellite": "Satellit",
+    "hybrid": "Hybrid",
+    "terrain": "Terræn"
+  },
   "addRow": "Tilføj række",
   "importFile": "Importér",
   "overlays": "Ekstra lag",

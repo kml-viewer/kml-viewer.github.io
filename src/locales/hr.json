@@ -1,5 +1,21 @@
 {
   "lang": "hr",
+  "layerNames": {
+    "rail-standard": "Infrastruktura",
+    "rail-maxspeed": "Ograničenja brzine",
+    "rail-signals": "Signali",
+    "rail-electrification": "Elektrifikacija",
+    "rail-gauge": "Širina kolosijeka",
+    "trail-hiking": "Planinarenje",
+    "trail-cycling": "Biciklizam",
+    "trail-mtb": "Brdski biciklizam",
+    "trail-riding": "Jahanje",
+    "trail-skating": "Rolanje",
+    "trail-slopes": "Skijaške staze",
+    "satellite": "Satelit",
+    "hybrid": "Hibrid",
+    "terrain": "Teren"
+  },
   "addRow": "Dodaj redak",
   "importFile": "Uvezi",
   "overlays": "Dodatni slojevi",

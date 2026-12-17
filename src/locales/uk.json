@@ -1,5 +1,21 @@
 {
   "lang": "uk",
+  "layerNames": {
+    "rail-standard": "Інфраструктура",
+    "rail-maxspeed": "Обмеження швидкості",
+    "rail-signals": "Сигнали",
+    "rail-electrification": "Електрифікація",
+    "rail-gauge": "Ширина колії",
+    "trail-hiking": "Піші маршрути",
+    "trail-cycling": "Веломаршрути",
+    "trail-mtb": "Гірський велосипед",
+    "trail-riding": "Кінні маршрути",
+    "trail-skating": "Ролики",
+    "trail-slopes": "Лижні траси",
+    "satellite": "Супутник",
+    "hybrid": "Гібрид",
+    "terrain": "Рельєф"
+  },
   "addRow": "Додати рядок",
   "importFile": "Імпорт",
   "overlays": "Додаткові шари",

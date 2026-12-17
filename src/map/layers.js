@@ -1,3 +1,4 @@
+import { addMaps } from './catalogue.js'
 import { thunderforest } from './defaults.js'
 
 // The gallery uses local samples. Only the selected map requests tiles.
@@ -80,8 +81,8 @@ for (const [id, name, service] of [
   }
 }
 layers.google = {
-  name: 'Google Maps', key: 'google', maxNativeZoom: 20,
-  url: 'https://www.google.com/maps/vt?lyrs=m&gl=tr&x={x}&y={y}&z={z}',
+  name: 'Google Maps', group: 'Google', key: 'google', maxNativeZoom: 20,
+  url: 'https://www.google.com/maps/vt?lyrs=m&hl={google}&gl={region}&x={x}&y={y}&z={z}',
   withKey: 'https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}',
   attribution: '<a class="google-credit" href="https://maps.google.com/" translate="no">© Google Maps</a>',
 }
@@ -96,17 +97,19 @@ for (const [id, name, server] of [
   }
 }
 layers.yandex = {
-  name: 'Yandex Maps', key: 'yandex', maxNativeZoom: 19,
+  name: 'Yandex Maps', group: 'Yandex', key: 'yandex', maxNativeZoom: 19,
   // Leaflet uses spherical Web Mercator. The Yandex default is ellipsoidal.
-  url: 'https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x={x}&y={y}&z={z}&scale=1&lang=tr_TR&projection=web_mercator',
-  withKey: 'https://tiles.api-maps.yandex.ru/v1/tiles/?l=map&projection=web_mercator&lang={lang}&x={x}&y={y}&z={z}&apikey={key}',
+  url: 'https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x={x}&y={y}&z={z}&scale=1&lang={yandex}&projection=web_mercator',
+  withKey: 'https://tiles.api-maps.yandex.ru/v1/tiles/?l=map&projection=web_mercator&lang={yandex}&x={x}&y={y}&z={z}&apikey={key}',
   attribution: '© <a href="https://yandex.com/maps/">Yandex Maps</a>',
 }
 layers.wikimedia = {
   name: 'Wikimedia Maps', maxNativeZoom: 19,
-  url: 'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}{r}.png?lang=tr',
+  url: 'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}{r}.png?lang={lang}',
   attribution: '<a href="https://foundation.wikimedia.org/wiki/Policy:Maps_Terms_of_Use">Wikimedia Maps</a> · ' + osm,
 }
+
+addMaps(layers, osm)
 
 // Identical styles share their local sample even when the tile hosts differ.
 export function layerPreview(id) {
@@ -115,7 +118,7 @@ export function layerPreview(id) {
     osm: 'street.png', 'waze-live': 'waze.png', esri: 'esri.jpg',
     'istanbul-air': 'istanbul-air.jpg', 'istanbul-2015': 'istanbul-2015.webp',
   }[id] || id + '.png'
-  return '/assets/map-layers/' + file
+  return '/assets/map-layers/' + (layers[id].sample || (layers[id].format ? id + '.' + layers[id].format : file))
 }
 
 // Optional per-tab overrides. Only the Thunderforest browser key is shipped.

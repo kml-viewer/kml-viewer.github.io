@@ -1,5 +1,21 @@
 {
   "lang": "nb",
+  "layerNames": {
+    "rail-standard": "Infrastruktur",
+    "rail-maxspeed": "Fartsgrenser",
+    "rail-signals": "Signaler",
+    "rail-electrification": "Elektrifisering",
+    "rail-gauge": "Sporvidde",
+    "trail-hiking": "Fotturer",
+    "trail-cycling": "Sykling",
+    "trail-mtb": "Terrengsykling",
+    "trail-riding": "Ridning",
+    "trail-skating": "Rulleskøyter",
+    "trail-slopes": "Skibakker",
+    "satellite": "Satellitt",
+    "hybrid": "Hybrid",
+    "terrain": "Terreng"
+  },
   "addRow": "Legg til rad",
   "importFile": "Importer",
   "overlays": "Ekstra kartlag",

@@ -1,6 +1,10 @@
 import { resolveLayer, keys, tileUrl } from './layers.js'
-import { googleRoadmap } from './google.js'
+import { projectedTiles, quadkey } from './projection.js'
+import { googleTiles } from './google.js'
+import { mapLanguage } from './language.js'
 import { t } from '../lib/i18n.js'
+
+const locale = mapLanguage(t.lang)
 
 // Load the browser bundle as a classic script. Older Leaflet UMD builds
 // use top-level "this" to publish L, which is undefined in ES modules.
@@ -55,7 +59,7 @@ function popup(feature, latlng, edit) {
   }).setLatLng(latlng).setContent(panel)
 }
 
-export function createMap(features, provider, edit) {
+export function createMap(features, provider, edit, overlays) {
   const map = L.map('map', {
     zoomControl: false, preferCanvas: true, minZoom: 1, maxZoom: 21,
     zoomAnimation: false, attributionControl: false,
@@ -107,7 +111,7 @@ export function createMap(features, provider, edit) {
   for (const point of points) point.addTo(map)
 
   const { setProvider, stop } = basemap(map, document.querySelector('#tile-error'))
-  setProvider(provider)
+  setProvider(provider, overlays)
 
   return {
     setProvider, fit,
@@ -135,27 +139,58 @@ export function basemap(map, warning) {
   let tiles
   let google
   let credit
-  function setProvider(id) {
+  const details = new Map()
+  const failed = new Set()
+  let current
+  let activeKey
+  function remove(layer) {
+    if (!layer) return
+    failed.delete(layer)
+    layer.remove().off()
+  }
+  function setProvider(id, overlays = []) {
+    const config = resolveLayer(id)
+    const selected = new Set(overlays)
+    if (config.labels) selected.add(config.labels)
+    for (const [key, layer] of details) {
+      if (!selected.has(key)) {
+        remove(layer)
+        details.delete(key)
+      }
+    }
+    for (const key of selected) {
+      if (details.has(key)) continue
+      const detail = resolveLayer(key)
+      details.set(key, addTiles(detail, detail.url, true))
+    }
+    warning.hidden = !failed.size
+    const apiKey = keys[config.key]
+    if (id === current && activeKey === apiKey && !failed.has(tiles)) return
+    current = id
+    activeKey = apiKey
     google?.abort()
     credit?.remove()
     credit = null
-    warning.hidden = true
-    // Leaflet clears the active attribution in its layer removal listener.
-    tiles?.remove().off()
+    remove(tiles)
     tiles = null
-    const config = resolveLayer(id)
-    if (!config?.url) return
-    if (id !== 'google' || !keys.google) return addTiles(config, config.url, warning)
+    warning.hidden = !failed.size
+    if (!config.url) return
+    if (config.key !== 'google' || !keys.google) {
+      tiles = addTiles(config, config.url)
+      return
+    }
     google = new AbortController()
     const { signal } = google
     function unavailable() {
-      tiles?.remove().off()
+      remove(tiles)
       tiles = null
+      current = null
+      credit?.remove()
       credit = null
       warning.hidden = false
     }
-    googleRoadmap(map, keys.google, signal, (url, copyright) => {
-      if (!tiles) addTiles(config, url, warning)
+    googleTiles(map, keys.google, config.session, locale, signal, (url, copyright) => {
+      if (!tiles) tiles = addTiles(config, url)
       if (!credit) {
         credit = document.createElement('span')
         map.attributionControl.getContainer().append(credit)
@@ -165,20 +200,32 @@ export function basemap(map, warning) {
       if (!signal.aborted && error.name !== 'AbortError') unavailable()
     })
   }
-  function addTiles(config, url, warning) {
+  function addTiles(config, url, overlay = false) {
     const options = {
       maxNativeZoom: config.maxNativeZoom, minNativeZoom: config.minNativeZoom,
-      maxZoom: 21, attribution: config.attribution, bounds: config.bounds,
+      maxZoom: 21, attribution: config.attribution, bounds: config.bounds, zIndex: overlay ? 2 : 1,
       key: encodeURIComponent(keys[config.key] || ''),
-      lang: ({ tr: 'tr_TR', ru: 'ru_RU', uk: 'uk_UA' })[t.lang] || 'en_US',
+      ...locale,
     }
-    const base = L.tileLayer(url, options)
+    const base = config.projection ? projectedTiles(L, config.projection, url, options) : L.tileLayer(url, options)
     if (config.hex) base.getTileUrl = coords => tileUrl(config, coords)
-    if (config.bounds && !map.getBounds().intersects(config.bounds)) warning.hidden = false
-    tiles = base
-    base.on('tileerror', () => { if (map.hasLayer(base)) warning.hidden = false })
-    base.on('tileload', () => { if (map.hasLayer(base)) warning.hidden = true })
-    tiles.addTo(map)
+    if (config.quadkey) base.getTileUrl = coords => url.replace('{q}', quadkey(coords)).replace('{market}', locale.market)
+    function status(ok) {
+      if (!map.hasLayer(base)) return
+      if (ok) failed.delete(base)
+      else failed.add(base)
+      warning.hidden = !failed.size
+    }
+    base.on('tileerror', () => status(false))
+    base.on('tileload', () => status(true))
+    base.addTo(map)
+    if (config.bounds) {
+      const coverage = () => status(map.getBounds().intersects(config.bounds))
+      map.on('moveend', coverage)
+      base.on('remove', () => map.off('moveend', coverage))
+      coverage()
+    }
+    return base
   }
   return { setProvider, stop: () => google?.abort() }
 }

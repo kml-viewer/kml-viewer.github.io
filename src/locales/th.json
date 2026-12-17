@@ -1,5 +1,21 @@
 {
   "lang": "th",
+  "layerNames": {
+    "rail-standard": "โครงสร้างพื้นฐาน",
+    "rail-maxspeed": "จำกัดความเร็ว",
+    "rail-signals": "สัญญาณ",
+    "rail-electrification": "ระบบไฟฟ้า",
+    "rail-gauge": "ความกว้างราง",
+    "trail-hiking": "เดินป่า",
+    "trail-cycling": "จักรยาน",
+    "trail-mtb": "จักรยานเสือภูเขา",
+    "trail-riding": "ขี่ม้า",
+    "trail-skating": "สเก็ต",
+    "trail-slopes": "ลานสกี",
+    "satellite": "ดาวเทียม",
+    "hybrid": "ผสม",
+    "terrain": "ภูมิประเทศ"
+  },
   "addRow": "เพิ่มแถว",
   "importFile": "นำเข้า",
   "overlays": "ชั้นข้อมูลซ้อนทับ",

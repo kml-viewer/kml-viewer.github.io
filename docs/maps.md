@@ -1,6 +1,34 @@
 # Map services
 
-The [layer catalogue](../src/map/layers.js) defines the tile address, zoom range and visible attribution of each map. The [square samples](../assets/map-layers/) are served from this site and cached on first use. Opening the gallery sends no requests to map providers. Selecting a layer preserves the current view and KML geometry. **No basemap** makes no tile requests.
+The [core catalogue](../src/map/layers.js) and [additional maps](../src/map/catalogue.js) define the tile address, zoom range and visible attribution of each map. The [square samples](../assets/map-layers/) are served from this site and cached on first use. Opening the gallery sends no requests to map providers. Selecting a layer preserves the current view and KML geometry. Selecting **No basemap** clears active overlays and stops tile requests. Turning an overlay back on contacts its provider even when the background is empty.
+
+## Choosing maps
+
+The panel has 61 basemaps, a blank background and 20 optional overlays. Search within each tab by provider or style. The selection stays in memory through editing and document changes. Regional coverage includes Türkiye, Switzerland, Europe and China. The original document coordinates stay unchanged.
+
+The [OpenStreetMap wiki](https://wiki.openstreetmap.org/wiki/Raster_tile_providers), [Leaflet providers](https://github.com/leaflet-extras/leaflet-providers) and [java_map_download source definitions](https://github.com/lytsfeng/java_map_download/tree/main/Web/src/app/map/source) supplied candidates for testing. Individual sample requests verify only the tested location, zoom and date. Availability, use conditions and imagery credits can change.
+
+| Family | Choices and constraints |
+| --- | --- |
+| [OpenRailwayMap](https://wiki.openstreetmap.org/wiki/OpenRailwayMap/API) | Transparent infrastructure, speed limits, signals, electrification and track gauge. OpenStreetMap data and OpenRailwayMap style under CC BY-SA 2.0. The public server is for light, public, noncommercial use. For a for-profit deployment, host the tiles or arrange another service. |
+| [Waymarked Trails](https://waymarkedtrails.org/) | Hiking, cycling, mountain biking, horse riding, skating and ski slopes. Transparent tiles can be blank outside mapped routes. |
+| [OpenSeaMap](https://www.openseamap.org/), [OpenSnowMap](https://www.opensnowmap.org/), [CyclOSM](https://www.cyclosm.org/) | Seamarks, ski pistes and bicycle details. These are reference layers. Do not rely on them for safety-critical navigation. |
+| [ÖPNVKarte](https://memomaps.de/), [MTBmap](https://mtbmap.cz/), OSM country styles | Transit, mountain biking in Europe, German and French styles, Swiss regional tiles. |
+| [Google](https://developers.google.com/maps/documentation/tile/session_tokens) | Roadmap, satellite, hybrid and terrain use the original raster endpoint with m, s, y and p. A supplied API key opens the matching session with the optional road layer for terrain and hybrid. The standalone h labels overlay uses the direct address. |
+| [Yandex](https://yandex.com/maps-api/docs/tiles-api/request.html) | Streets and labels use Web Mercator. The direct satellite service returns ellipsoidal tiles, so their request area and placement use EPSG:3395. Hybrid adds the labels layer. The optional API key applies to the street layer. |
+| [Bing](https://learn.microsoft.com/en-us/bingmaps/articles/bing-maps-tile-system) | Two road styles with and without labels, aerial and hybrid. The tile address encodes the x/y bits as a quadkey. Direct hosts are legacy endpoints. |
+| [Esri](https://www.arcgis.com/home/) | Streets, topographic, physical, terrain, ocean, light and dark gray, National Geographic, relief and hillshade. Boundaries and transportation can be toggled separately. Each map links to its service metadata. |
+| [AMap](https://www.amap.com/), [Tencent](https://map.qq.com/) | Regional streets, aerial and road details. The [projection adapter](../src/map/projection.js) uses [gcoord](https://github.com/hujiulong/gcoord) for approximate GCJ-02 alignment and Leaflet's inverted row for Tencent. The adjustment affects the tile grid only. Check local alignment near coverage boundaries. |
+
+The reference Baidu host failed HTTPS certificate verification. Mapbox Streets v6 returned 401 and uses vector PBF tiles. Tianditu WMTS returned 418 without a key. The OpenSnowMap base sample contained an access-denied image even with status 200. These sources are excluded. The available OpenSnowMap pistes overlay is independent.
+
+## Map language
+
+[Map language settings](../src/map/language.js) use the selected page language in both the viewer and the editor. Google uses the [map language](https://developers.google.com/maps/faq#languagesupport) and region, including in keyed sessions. Yandex groups streets, satellite and hybrid together. Its street and hybrid labels use [supported locales](https://yandex.com/maps-api/docs/tiles-api/request.html) for English, Russian, Turkish and Ukrainian. [Bing](https://learn.microsoft.com/en-us/bingmaps/v8-web-control/creating-and-hosting-map-controls/setting-map-control-parameters) uses a supported market, [AMap](https://lbs.amap.com/api/Javascript-api/reference/map) uses Chinese or English and [Wikimedia](https://www.mediawiki.org/wiki/Wikimedia_Maps/API) uses the label language.
+
+Unknown language codes and unsupported provider combinations request English. Providers can still show local names where translations are missing. Fixed-language tiles, satellite photographs and local gallery thumbnails do not change with the interface language.
+
+## Core sources
 
 | Group | Access and attribution |
 | --- | --- |
@@ -28,10 +56,10 @@ Add new tile templates and trusted attribution HTML in the catalogue. Rebuild to
 
 ## Preview sources
 
-The gallery uses static samples, independent of the open file. Each provider retains its own rights. Check the provider's terms before reusing a sample elsewhere.
+The gallery uses static samples, independent of the open file. The extra maps use samples from the listed services. Berlin railway and Hamburg seamark previews use a matching OpenStreetMap background. Yandex Hybrid combines the satellite and label samples. Each provider retains its own rights. Check the provider's terms before reusing a sample elsewhere.
 
 - [Thunderforest](https://www.thunderforest.com/maps/) publishes examples of its nine styles used here. The CARTO samples come from its [basemap style catalogue](https://github.com/CartoDB/basemap-styles/tree/master/cartocss/web-styles).
-- The [Google](https://developers.google.com/maps/documentation/maps-static/start) and [Yandex](https://yandex.ru/dev/jsapi-v2-1/doc/en/v2-1/dg/concepts/geoobjects) examples come from their documentation. The [Wikimedia sample](https://www.mediawiki.org/wiki/Help:Extension:Kartographer) shows the Kartographer style.
+- The original [Google](https://developers.google.com/maps/documentation/maps-static/start) and [Yandex](https://yandex.ru/dev/jsapi-v2-1/doc/en/v2-1/dg/concepts/geoobjects) examples come from their documentation. The [Wikimedia sample](https://www.mediawiki.org/wiki/Help:Extension:Kartographer) shows the Kartographer style.
 - [İstanbul's city map](https://sehirharitasi.ibb.gov.tr/) supplies the archive and relief previews. The street, 2020 aerial, gray and dark samples show the Golden Horn.
 - OpenStreetMap, OpenTopoMap, OSM France, Esri and Waze samples come from the services listed above. Waze and Waze Live share an identical sample. Waze IL uses a view of Tel Aviv.
 

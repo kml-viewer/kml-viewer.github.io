@@ -1,5 +1,21 @@
 {
   "lang": "sv",
+  "layerNames": {
+    "rail-standard": "Infrastruktur",
+    "rail-maxspeed": "Hastighetsgränser",
+    "rail-signals": "Signaler",
+    "rail-electrification": "Elektrifiering",
+    "rail-gauge": "Spårvidd",
+    "trail-hiking": "Vandring",
+    "trail-cycling": "Cykling",
+    "trail-mtb": "Mountainbike",
+    "trail-riding": "Ridning",
+    "trail-skating": "Inlines",
+    "trail-slopes": "Skidbackar",
+    "satellite": "Satellit",
+    "hybrid": "Hybrid",
+    "terrain": "Terräng"
+  },
   "addRow": "Lägg till rad",
   "importFile": "Importera",
   "overlays": "Extra kartlager",
