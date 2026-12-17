@@ -82,12 +82,14 @@ test('mixed ZIP supports cancel, nested KMZ and selecting a single dataset', asy
     'dir/trip.GPX': strToU8(gpx), 'point.geojson': strToU8(JSON.stringify(feature)),
     'route.kmz': zipSync({ 'doc.kml': strToU8('<kml><Placemark><Point><coordinates>1,2</coordinates></Point></Placemark></kml>') }),
   })
-  await page.locator('#sample').click()
+  // Seed the current view locally so this test only depends on file imports.
+  await upload(page, 'current.kml', await readFile('dist/assets/istanbul.kml'))
   await expect(page.locator('#count')).toHaveText('6 features')
   await upload(page, 'trip.zip', files)
   await expect(page.locator('#archive option')).toHaveCount(3)
   await page.locator('#archive .dismiss').click()
   await expect(page.locator('#archive option')).toHaveCount(0)
+  await expect(page.locator('#filename')).toHaveText('current.kml')
   await expect(page.locator('#count')).toHaveText('6 features')
   for (const name of ['dir/trip.GPX', 'point.geojson', 'route.kmz']) {
     await upload(page, 'trip.zip', files)
@@ -95,6 +97,8 @@ test('mixed ZIP supports cancel, nested KMZ and selecting a single dataset', asy
     await expect(page.locator('#archive option')).toHaveCount(3)
     await page.locator('#archive select').selectOption(name)
     await page.locator('#archive .primary').click()
+    const filename = name.endsWith('.kmz') ? 'doc.kml' : name.split('/').pop()
+    await expect(page.locator('#filename')).toHaveText(filename)
     await expect(page.locator('#count')).toHaveText(name.endsWith('GPX') ? '3 features' : '1 feature')
     await expect(page.locator('#notice')).toBeHidden()
   }
