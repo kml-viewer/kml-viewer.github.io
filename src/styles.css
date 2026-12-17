@@ -358,7 +358,6 @@ dialog [role=alert] { color: #c24735; }
 }
 #cards button:hover { background: var(--faint); }
 #cards button[aria-pressed=true] { background: var(--mint); border-color: var(--accent); }
-.preview.traffic { background-image: linear-gradient(49deg,transparent 40%,#d74b35 41% 44%,transparent 45%),url(/assets/streets.svg); }
 .preview {
   width: 100%; aspect-ratio: 1; border-radius: 7px; border: 1px solid #32473e26;
   background: #e4efe6 url(/assets/streets.svg) center / cover no-repeat;

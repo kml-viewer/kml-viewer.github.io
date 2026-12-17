@@ -176,11 +176,6 @@ export function basemap(map, warning) {
     if (config.hex) base.getTileUrl = coords => tileUrl(config, coords)
     if (config.bounds && !map.getBounds().intersects(config.bounds)) warning.hidden = false
     tiles = base
-    if (config.overlay) {
-      const overlay = L.tileLayer(config.overlay, { ...options, attribution: '' })
-      overlay.on('tileerror', () => { if (map.hasLayer(overlay)) warning.hidden = false })
-      tiles = L.layerGroup([base, overlay])
-    }
     base.on('tileerror', () => { if (map.hasLayer(base)) warning.hidden = false })
     base.on('tileload', () => { if (map.hasLayer(base)) warning.hidden = true })
     tiles.addTo(map)

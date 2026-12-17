@@ -193,6 +193,7 @@ test('keyed layers use the matching service and clear credits on removal', async
     await page.locator('[data-layer="' + id + '"]').click()
     await expect(page.locator('.leaflet-tile-loaded[src*="' + url + '"]').first()).toHaveAttribute('src', /mock-key/)
     await expect(attribution).toContainText(credit)
+    if (id === 'yandex') await expect(page.locator('.leaflet-tile-loaded').first()).toHaveAttribute('src', /projection=web_mercator/)
   }
   await page.locator('#layers').click()
   await page.locator('[data-layer=none]').click()
@@ -201,19 +202,41 @@ test('keyed layers use the matching service and clear credits on removal', async
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('mock-key')
 })
 
-test('direct Google, Waze, Yandex and traffic layers need no key dialog', async ({ page }) => {
-  await page.locator('#sample').click()
+test('direct Google, Waze and Yandex maps need no key dialog', async ({ page }) => {
+  await page.locator('#picker').setInputFiles({
+    name: 'point.kml', mimeType: 'application/octet-stream', buffer: Buffer.from(xml),
+  })
+  await expect(page.locator('[data-layer^="yandex"]')).toHaveCount(1)
   for (const [id, url] of [
     ['google', 'www.google.com/maps/vt?'],
     ['waze', 'worldtiles1.waze.com/tiles/'],
-    ['yandex', 'core-renderer-tiles.maps.yandex.net/tiles?'],
-    ['yandex-traffic', 'core-jams-rdr-cache.maps.yandex.net/1.1/tiles?'],
     ['tf-cycle', 'tile.thunderforest.com/cycle/'],
+    ['yandex', 'core-renderer-tiles.maps.yandex.net/tiles?'],
   ]) {
     await page.locator('#layers').click()
     await page.locator('[data-layer="' + id + '"]').click()
     await expect(page.locator('#gallery')).toBeHidden()
     await expect(page.locator('.leaflet-tile-loaded[src*="' + url + '"]').first()).toBeVisible()
+  }
+  // Compare the marker drawn for the KML point with its Web Mercator tile pixel.
+  for (const zoom of [16, 17]) {
+    if (zoom === 17) await page.locator('.leaflet-control-zoom-in').click()
+    const size = 2 ** zoom
+    const x = (30 + 180) / 360 * size
+    const y = (1 - Math.asinh(Math.tan(40 * Math.PI / 180)) / Math.PI) / 2 * size
+    const address = 'x=' + Math.floor(x) + '&y=' + Math.floor(y) + '&z=' + zoom + '&'
+    const tile = page.locator('img.leaflet-tile-loaded[src*="' + address + '"]').first()
+    await expect(tile).toHaveAttribute('src', /projection=web_mercator/)
+    const marked = await tile.evaluate(async (image, { x, y }) => {
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+      const canvas = document.querySelector('#map canvas')
+      const shape = canvas.getBoundingClientRect()
+      const rect = image.getBoundingClientRect()
+      const col = (rect.left + x % 1 * rect.width - shape.left) * canvas.width / shape.width
+      const row = (rect.top + y % 1 * rect.height - shape.top) * canvas.height / shape.height
+      return canvas.getContext('2d').getImageData(col, row, 1, 1).data[3]
+    }, { x, y })
+    expect(marked).toBeGreaterThan(0)
   }
 })
 

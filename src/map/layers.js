@@ -97,14 +97,10 @@ for (const [id, name, server] of [
 }
 layers.yandex = {
   name: 'Yandex Maps', style: 'hot', key: 'yandex', maxNativeZoom: 19,
-  url: 'https://core-renderer-tiles.maps.yandex.net/tiles?l=map&v=25.01.28-0&x={x}&y={y}&z={z}&scale=1&lang=tr_TR&experimental_dataprestable=1&apikey=&ads=disabled',
+  // Leaflet uses spherical Web Mercator. The Yandex default is ellipsoidal.
+  url: 'https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x={x}&y={y}&z={z}&scale=1&lang=tr_TR&projection=web_mercator',
   withKey: 'https://tiles.api-maps.yandex.ru/v1/tiles/?l=map&projection=web_mercator&lang={lang}&x={x}&y={y}&z={z}&apikey={key}',
   attribution: '© <a href="https://yandex.com/maps/">Yandex Maps</a>',
-}
-layers['yandex-traffic'] = {
-  ...layers.yandex, name: 'Yandex Traffic', style: 'traffic',
-  // A fixed timestamp in the original example expires. Request the live overlay.
-  overlay: 'https://core-jams-rdr-cache.maps.yandex.net/1.1/tiles?l=trf&lang=tr_TR&x={x}&y={y}&z={z}&scale=1&experimental_dataprestable=1&apikey=',
 }
 layers.wikimedia = {
   name: 'Wikimedia Maps', style: 'gray', maxNativeZoom: 19,

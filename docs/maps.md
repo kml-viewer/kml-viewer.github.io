@@ -11,7 +11,7 @@ The [layer catalogue](../src/map/layers.js) defines the tile address, zoom range
 | [İstanbul Büyükşehir Belediyesi](https://sehirharitasi.ibb.gov.tr/) | Street, aerial 2020, dark, monochrome, aerial 2015 and relief tiles for the İstanbul area. Zoom is decimal and tile rows and columns use eight hexadecimal digits. |
 | [CARTO](https://docs.carto.com/faqs/carto-basemaps) | Positron, Dark Matter, unlabelled and Voyager use the original raster addresses. The server can return a key-required image. Credit CARTO and OpenStreetMap. |
 | [Thunderforest](https://www.thunderforest.com/docs/map-tiles-api/) | Cycle, transport, transport dark, landscape, outdoors, atlas, pioneer, neighbourhood and mobile atlas require an API key. Credit Thunderforest and OpenStreetMap. |
-| [Yandex Maps](https://yandex.com/maps-api/docs/tiles-api/request.html) | Map and live traffic layers. A key switches the base to the Tiles API. |
+| [Yandex Maps](https://yandex.com/maps-api/docs/tiles-api/request.html) | The map requests spherical Web Mercator tiles to align with [Leaflet’s default CRS](https://leafletjs.com/reference.html#crs-epsg3857). A key switches to the Tiles API with the same projection. |
 | [Google Maps](https://developers.google.com/maps/documentation/tile/2d-tiles-overview) | The original roadmap tile address is the default. With a Map Tiles API key the viewer requests a session and viewport credits. |
 | [Waze](https://www.waze.com/) | Waze, Waze Live and Waze IL use their respective tile hosts. |
 | [Wikimedia](https://foundation.wikimedia.org/wiki/Policy:Maps_Terms_of_Use) | Wikimedia Maps with OpenStreetMap credits. |
@@ -22,7 +22,7 @@ The panel inside the map groups six İstanbul layers under Türkiye. The two Ope
 
 The **API key** section is optional. The [defaults](../src/map/defaults.js) include a public Thunderforest browser key. Other providers start with their original addresses. Overrides are masked and stay in the current page's memory. Clear a field and apply to restore its default. Every client-side key can be observed in browser requests. Use provider domain restrictions and quotas where available.
 
-Some sources are legacy or unofficial endpoints. Verify usage rights and attribution with each provider before deployment, particularly for sponsored use. Tile availability depends on coverage, credentials, network and provider policy. The İstanbul 2015 and relief proxy returned HTTP 407 during checks and Wikimedia returned 403. The traffic overlay omits an expired timestamp. Failed tiles leave the local geometry accessible.
+Some sources are legacy or unofficial endpoints. Verify usage rights and attribution with each provider before deployment, particularly for sponsored use. Tile availability depends on coverage, credentials, network and provider policy. The İstanbul 2015 and relief proxy returned HTTP 407 during checks and Wikimedia returned 403. Failed tiles leave the local geometry accessible.
 
 Add new tile templates and trusted attribution HTML in the catalogue. Rebuild to refresh the image host allowlist. Use `hex: true` for compatible İstanbul caches.
 
