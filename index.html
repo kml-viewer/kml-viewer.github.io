@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.opentopomap.org">
+  <title>KML Viewer Online – Open KML and KMZ Files on a Map</title>
+  <meta name="description" content="Open KML and KMZ files on an interactive map for free. Explore points, routes and polygons, search placemarks and switch map providers without uploading your file.">
+  <link rel="canonical" href="https://kml-viewer.github.io/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-180.png">
+  <meta name="theme-color" content="#08785f">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KML Viewer">
+  <meta property="og:title" content="KML Viewer Online – Open KML and KMZ Files on a Map">
+  <meta property="og:description" content="Explore points, routes and polygons in your browser. Your file stays on your device.">
+  <meta property="og:url" content="https://kml-viewer.github.io/">
+  <meta property="og:image" content="https://kml-viewer.github.io/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="KML Viewer Online with a map, route and location pins.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "KML Viewer Online",
+    "url": "https://kml-viewer.github.io/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "View KML and KMZ files in your browser, search placemarks and switch between street and topographic maps. Files are processed locally."
+  }
+  </script>
+  <link rel="preload" href="/vendor/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/vendor/leaflet.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar wrap">
+      <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt="">KML Viewer</a>
+      <nav aria-label="Main navigation">
+        <a href="#how" class="learn">How it works</a>
+        <a href="#faq" class="learn">FAQ</a>
+        <button class="btn new" hidden><svg><use href="#folder"/></svg>Open file</button>
+        <a class="github" href="https://github.com/kml-viewer/kml-viewer.github.io" target="_blank" rel="noopener" aria-label="GitHub repository">
+          <svg><use href="#github"/></svg><span>GitHub</span><svg class="small"><use href="#arrow"/></svg>
+        </a>
+        <button class="icon theme" aria-label="Dark mode" aria-pressed="false" title="Toggle dark mode">
+          <svg class="moon" viewBox="0 0 24 24"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout wrap">
+    <main>
+      <input type="file" accept=".kml,.kmz" id="picker" hidden>
+      <div id="notice" role="status" hidden>
+        <span></span><button class="icon" aria-label="Dismiss"><svg><use href="#x"/></svg></button>
+      </div>
+      <div id="landing">
+        <div class="intro">
+          <h1>KML Viewer <span>Online</span></h1>
+          <p>Open and explore KML and KMZ files on an interactive map.</p>
+        </div>
+        <section id="drop" aria-labelledby="drop-title">
+          <div class="upload"><svg viewBox="0 0 32 32"><path d="M9 24H8a6.5 6.5 0 0 1-1-12.9 9.4 9.4 0 0 1 18.4 1.7A5.7 5.7 0 0 1 24 24h-1M16 28V14m-5 5 5-5 5 5"/></svg></div>
+          <h2 id="drop-title">Drag &amp; drop your file here</h2>
+          <p>Supports .kml and .kmz files up to 25 MB</p>
+          <div class="actions">
+            <button id="browse" class="btn primary"><svg><use href="#folder"/></svg>Browse files</button>
+            <button id="sample" class="btn"><svg><use href="#map-icon"/></svg>Try sample</button>
+          </div>
+          <button class="privacy" aria-haspopup="dialog">
+            <svg><use href="#shield"/></svg>Your file stays on your device<svg class="small"><use href="#info"/></svg>
+          </button>
+          <noscript>Enable JavaScript to open files locally.</noscript>
+        </section>
+        <section id="how">
+          <h2>How it works</h2>
+          <ol>
+            <li>
+              <span class="step"><svg><use href="#folder"/></svg></span>
+              <h3>Open your file</h3>
+              <p>Drop a KML or KMZ file here, or choose one from your device.</p>
+            </li>
+            <li>
+              <span class="step"><svg><use href="#pin"/></svg></span>
+              <h3>Explore the map</h3>
+              <p>Zoom in on a route, search for a place or select a shape to see its details.</p>
+            </li>
+            <li>
+              <span class="step"><svg><use href="#layers"/></svg></span>
+              <h3>Switch map views</h3>
+              <p>Choose a street map, a topographic map or a plain background.</p>
+            </li>
+          </ol>
+        </section>
+        <section id="faq">
+          <h2>Frequently asked questions</h2>
+          <details>
+            <summary>What are KML and KMZ files?</summary>
+            <p>KML stands for Keyhole Markup Language. It stores geographic information such as place names, coordinates and paths. A KMZ is a ZIP archive that bundles a KML document with resources such as images.</p>
+          </details>
+          <details>
+            <summary>Can I open a KML file without Google Earth?</summary>
+            <p>Yes. Choose Browse files or drop a file onto this page. KML Viewer reads it in your browser and fits the map to your data. No account or installation is required.</p>
+          </details>
+          <details>
+            <summary>Is my file uploaded anywhere?</summary>
+            <p>Your file is read in this tab. Online maps request tiles from the selected provider, which can see your IP address and the area you view. For sensitive locations, choose <button class="text-link privacy">No basemap</button> before opening a file.</p>
+          </details>
+          <details>
+            <summary>Which KML features can I view?</summary>
+            <p>The viewer draws points, lines, GPS tracks, polygons with holes and multi-part features in 2D. It reads the main document in a KMZ. It skips 3D models, image overlays and linked documents. Descriptions appear as plain text.</p>
+          </details>
+          <details>
+            <summary>Can I use KML Viewer offline?</summary>
+            <p>After your first visit finishes saving the viewer in a supported browser, reopen this page offline and pick a local file. Your shapes and the feature list work without a connection. Street and terrain tiles need internet access.</p>
+          </details>
+          <details>
+            <summary>Is KML Viewer free?</summary>
+            <p>Yes. You can open files and use all map controls for free. Sponsors can place a banner alongside the viewer.</p>
+          </details>
+        </section>
+      </div>
+
+      <section id="viewer" hidden aria-label="File viewer">
+        <div class="toolbar">
+          <svg><use href="#map-icon"/></svg>
+          <div class="file-label"><h1 id="filename"></h1><span id="count"></span></div>
+          <button id="close" class="icon" aria-label="Close file" title="Close file"><svg><use href="#x"/></svg></button>
+        </div>
+        <div class="map-area">
+          <div id="map" aria-label="Interactive map"></div>
+          <div class="map-tools">
+            <button class="btn" id="features" aria-expanded="false" aria-controls="list-panel">
+              <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1" stroke-width="2.4"/></svg>
+              <span>Features</span>
+            </button>
+            <label class="provider">
+              <svg><use href="#layers"/></svg>
+              <select aria-label="Map provider" id="provider">
+                <option value="street">OpenStreetMap</option>
+                <option value="terrain">OpenTopoMap</option>
+                <option value="none">No basemap</option>
+              </select>
+              <svg class="small" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </label>
+          </div>
+          <div id="list-panel" hidden>
+            <input type="search" aria-label="Search features" placeholder="Search features">
+            <div id="results"></div>
+          </div>
+          <button class="btn fit" title="Fit all features" aria-label="Fit all features">
+            <svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M8 20H4v-4m12 4h4v-4"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <div id="tile-error" role="status" hidden>Map tiles unavailable. Try another provider.</div>
+        </div>
+      </section>
+    </main>
+
+    <aside aria-label="Sponsors">
+      <h2>Sponsors</h2>
+      <div id="banners"></div>
+      <button class="ad" aria-haspopup="dialog">
+        <svg class="megaphone"><use href="#megaphone"/></svg>
+        <strong>Your ad here</strong>
+        <span>Reach people who work with maps and location data.</span>
+        <span class="ad-link">Advertise here <svg class="small"><use href="#arrow"/></svg></span>
+      </button>
+    </aside>
+  </div>
+  <footer class="wrap">
+    <span>© KML Viewer</span>
+    <button class="privacy">Map privacy</button>
+    <a href="https://github.com/kml-viewer/kml-viewer.github.io/issues" target="_blank" rel="noopener">Report an issue <svg class="small"><use href="#arrow"/></svg></a>
+  </footer>
+  <div id="drag-overlay" hidden>Drop your KML or KMZ file</div>
+  <dialog id="sponsor" aria-labelledby="sponsor-title">
+    <button class="icon dismiss" aria-label="Close"><svg><use href="#x"/></svg></button>
+    <svg><use href="#megaphone"/></svg>
+    <h2 id="sponsor-title">Advertise on KML Viewer</h2>
+    <p>Your banner appears beside the viewer on desktop and below it on smaller screens, even when a file is open.</p>
+    <p>Send a banner image, your website link and preferred dates to ask about availability.</p>
+    <a id="inquire" class="btn primary" href="https://github.com/kml-viewer/kml-viewer.github.io/issues/new?title=Banner%20inquiry" target="_blank" rel="noopener">Ask on GitHub <svg><use href="#arrow"/></svg></a>
+    <small id="public">GitHub issues are public. Please leave out private details.</small>
+  </dialog>
+  <dialog id="privacy" aria-labelledby="privacy-title">
+    <button class="icon dismiss" aria-label="Close"><svg><use href="#x"/></svg></button>
+    <svg><use href="#shield"/></svg>
+    <h2 id="privacy-title">Map privacy</h2>
+    <p>Your file stays in this tab. Online maps request tiles from the selected provider, revealing your IP address and the area in view.</p>
+    <p>Choose No basemap before opening a sensitive file to avoid map tile requests. You can change this setting from the map at any time.</p>
+    <label>Map provider <select id="preference"></select></label>
+    <button class="btn primary dismiss">Done</button>
+  </dialog>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h4l2.5 3H19a2 2 0 0 1 2 2v2M3 18l2.6-6.1A1.5 1.5 0 0 1 7 11h14a1 1 0 0 1 1 1.4L19.5 19a2 2 0 0 1-1.9 1.2H5A2 2 0 0 1 3 18Z"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.5-8 12-8 12s-8-6.5-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="map-icon" viewBox="0 0 24 24"><path d="M2.5 6 9 3l6 3 6.5-3v15L15 21l-6-3-6.5 3zM9 3v15m6-12v15"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 12l2.3 2.3 5-5"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="megaphone" viewBox="0 0 24 24"><path d="M16 3C10 7 8 8 4 8a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2c4 0 6 1 12 5zM5 15l1.5 6H10l-1.2-5M19 7l2-2m-1 6.5h2M19 16l2 2"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.57.11.79-.25.79-.55v-2.14c-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.02 1.75 2.67 1.24 3.33.95.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05a4.45 4.45 0 0 1 1.18 3.09c0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.15v3.14c0 .3.21.67.79.55A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+  </svg>
+</body>
+</html>

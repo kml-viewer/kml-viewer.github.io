@@ -8,6 +8,9 @@ const types = {
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.kml': 'application/vnd.google-earth.kml+xml',
   '.webmanifest': 'application/manifest+json',
@@ -15,7 +18,7 @@ const types = {
   '.txt': 'text/plain',
 }
 
-const port = Number(process.env.PORT ?? 4319)
+const port = Number(process.env.PORT ?? 47823)
 createServer(async (request, response) => {
   try {
     const { pathname } = new URL(request.url, 'http://localhost')

@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "KML Viewer Online",
+  "short_name": "KML Viewer",
+  "description": "Open KML and KMZ files on an interactive map.",
+  "lang": "en",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#08785f",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icons/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ],
+  "file_handlers": [{
+    "action": "/",
+    "accept": {
+      "application/vnd.google-earth.kml+xml": [".kml"],
+      "application/vnd.google-earth.kmz": [".kmz"]
+    }
+  }],
+  "launch_handler": { "client_mode": "navigate-new" }
+}
