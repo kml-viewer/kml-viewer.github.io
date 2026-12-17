@@ -37,16 +37,18 @@ export const layers = {
     attribution: '<a href="https://www.hotosm.org/">HOT</a> · ' + france, maxNativeZoom: 19,
   },
 }
-for (const [id, name, path] of [
+for (const [id, name, path, extension = 'png'] of [
   ['istanbul', 'İstanbul Sokak', 'Rehber'],
-  ['istanbul-air', 'İstanbul Uydu 2020', 'cbsc1/Uydu_2020_WM'],
+  ['istanbul-air', 'İstanbul Uydu 2020', 'cbsc1/Uydu_2020_WM', 'jpg'],
   ['istanbul-dark', 'İstanbul Gece', 'cbsc1/RehberDark'],
   ['istanbul-gray', 'İstanbul Monokrom', 'cbsc2/RehberGrayMap'],
+  ['istanbul-2015', 'İstanbul CBS 2015', 'Uydu_2015', 'jpg'],
+  ['istanbul-relief', 'İstanbul CBS Kabartma', 'KabartmaHarita', 'jpg'],
 ]) {
   layers[id] = {
     name, country: 'TR', attribution: ibb, hex: true, maxNativeZoom: 20, minNativeZoom: 10,
     bounds: [[40.75, 27.9], [41.65, 30.1]],
-    url: 'https://cbssrcache.ibb.gov.tr/' + path + '/Layers/_alllayers/L{z}/R{y}/C{x}.' + (id === 'istanbul-air' ? 'jpg' : 'png'),
+    url: 'https://cbssrcache.ibb.gov.tr/' + path + '/Layers/_alllayers/L{z}/R{y}/C{x}.' + extension,
   }
 }
 for (const [path, name, style] of [
@@ -71,15 +73,6 @@ for (const [path, name] of [
     url: 'https://{s}.tile.thunderforest.com/' + path + '/{z}/{x}/{y}.png?apikey={key}',
   }
 }
-for (const [id, name, service] of [
-  ['istanbul-2015', 'İstanbul CBS 2015', 'CACHEMAP/Uydu_2015'],
-  ['istanbul-relief', 'İstanbul CBS Kabartma', 'CACHEGIS/KabartmaHarita'],
-]) {
-  layers[id] = {
-    ...layers.istanbul, name,
-    url: 'https://cbsproxy.ibb.gov.tr/?' + service + '/Layers/_alllayers/L{z}/R{y}/C{x}.jpg',
-  }
-}
 layers.google = {
   name: 'Google Maps', group: 'Google', key: 'google', maxNativeZoom: 20,
   url: 'https://www.google.com/maps/vt?lyrs=m&hl={google}&gl={region}&x={x}&y={y}&z={z}',
@@ -102,11 +95,6 @@ layers.yandex = {
   url: 'https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x={x}&y={y}&z={z}&scale=1&lang={yandex}&projection=web_mercator',
   withKey: 'https://tiles.api-maps.yandex.ru/v1/tiles/?l=map&projection=web_mercator&lang={yandex}&x={x}&y={y}&z={z}&apikey={key}',
   attribution: '© <a href="https://yandex.com/maps/">Yandex Maps</a>',
-}
-layers.wikimedia = {
-  name: 'Wikimedia Maps', maxNativeZoom: 19,
-  url: 'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}{r}.png?lang={lang}',
-  attribution: '<a href="https://foundation.wikimedia.org/wiki/Policy:Maps_Terms_of_Use">Wikimedia Maps</a> · ' + osm,
 }
 
 addMaps(layers, osm)

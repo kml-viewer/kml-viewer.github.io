@@ -4,7 +4,7 @@ The [core catalogue](../src/map/layers.js) and [additional maps](../src/map/cata
 
 ## Choosing maps
 
-The panel has 61 basemaps, a blank background and 20 optional overlays. Search within each tab by provider or style. The selection stays in memory through editing and document changes. Regional coverage includes Türkiye, Switzerland, Europe and China. The original document coordinates stay unchanged.
+The panel has 60 basemaps, a blank background and 20 optional overlays. Search within each tab by provider or style. The selection stays in memory through editing and document changes. Regional coverage includes Türkiye, Switzerland, Europe and China. The original document coordinates stay unchanged.
 
 The [OpenStreetMap wiki](https://wiki.openstreetmap.org/wiki/Raster_tile_providers), [Leaflet providers](https://github.com/leaflet-extras/leaflet-providers) and [java_map_download source definitions](https://github.com/lytsfeng/java_map_download/tree/main/Web/src/app/map/source) supplied candidates for testing. Individual sample requests verify only the tested location, zoom and date. Availability, use conditions and imagery credits can change.
 
@@ -24,7 +24,7 @@ The reference Baidu host failed HTTPS certificate verification. Mapbox Streets v
 
 ## Map language
 
-[Map language settings](../src/map/language.js) use the selected page language in both the viewer and the editor. Google uses the [map language](https://developers.google.com/maps/faq#languagesupport) and region, including in keyed sessions. Yandex groups streets, satellite and hybrid together. Its street and hybrid labels use [supported locales](https://yandex.com/maps-api/docs/tiles-api/request.html) for English, Russian, Turkish and Ukrainian. [Bing](https://learn.microsoft.com/en-us/bingmaps/v8-web-control/creating-and-hosting-map-controls/setting-map-control-parameters) uses a supported market, [AMap](https://lbs.amap.com/api/Javascript-api/reference/map) uses Chinese or English and [Wikimedia](https://www.mediawiki.org/wiki/Wikimedia_Maps/API) uses the label language.
+[Map language settings](../src/map/language.js) use the selected page language in both the viewer and the editor. Google uses the [map language](https://developers.google.com/maps/faq#languagesupport) and region, including in keyed sessions. Yandex groups streets, satellite and hybrid together. Its street and hybrid labels use [supported locales](https://yandex.com/maps-api/docs/tiles-api/request.html) for English, Russian, Turkish and Ukrainian. [Bing](https://learn.microsoft.com/en-us/bingmaps/v8-web-control/creating-and-hosting-map-controls/setting-map-control-parameters) uses a supported market. [AMap](https://lbs.amap.com/api/Javascript-api/reference/map) uses Chinese or English.
 
 Unknown language codes and unsupported provider combinations request English. Providers can still show local names where translations are missing. Fixed-language tiles, satellite photographs and local gallery thumbnails do not change with the interface language.
 
@@ -36,13 +36,12 @@ Unknown language codes and unsupported provider combinations request English. Pr
 | [OpenTopoMap](https://opentopomap.org/about) | Terrain, OpenStreetMap contributors, SRTM and OpenTopoMap cartography. |
 | [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | Aerial imagery with Esri and imagery provider credits. |
 | [OSM France](https://www.openstreetmap.fr/usage/) | CyclOSM and Humanitarian styles. Check the host's nonprofit and traffic requirements before adding commercial sponsorship. |
-| [İstanbul Büyükşehir Belediyesi](https://sehirharitasi.ibb.gov.tr/) | Street, aerial 2020, dark, monochrome, aerial 2015 and relief tiles for the İstanbul area. Zoom is decimal and tile rows and columns use eight hexadecimal digits. |
+| [İstanbul Büyükşehir Belediyesi](https://sehirharitasi.ibb.gov.tr/) | Street, aerial 2020, dark, monochrome, aerial 2015 and relief tiles for the İstanbul area. All six layers use the direct municipal cache at `cbssrcache.ibb.gov.tr`. The 2015 and relief paths start with `Uydu_2015` and `KabartmaHarita` respectively. Zoom is decimal and tile rows and columns use eight hexadecimal digits. |
 | [CARTO](https://docs.carto.com/faqs/carto-basemaps) | Positron, Dark Matter, unlabelled and Voyager use the original raster addresses. The server can return a key-required image. Credit CARTO and OpenStreetMap. |
 | [Thunderforest](https://www.thunderforest.com/docs/map-tiles-api/) | Cycle, transport, transport dark, landscape, outdoors, atlas, pioneer, neighbourhood and mobile atlas require an API key. Credit Thunderforest and OpenStreetMap. |
 | [Yandex Maps](https://yandex.com/maps-api/docs/tiles-api/request.html) | The map requests spherical Web Mercator tiles to align with [Leaflet’s default CRS](https://leafletjs.com/reference.html#crs-epsg3857). A key switches to the Tiles API with the same projection. |
 | [Google Maps](https://developers.google.com/maps/documentation/tile/2d-tiles-overview) | The original roadmap tile address is the default. With a Map Tiles API key the viewer requests a session and viewport credits. |
 | [Waze](https://www.waze.com/) | Waze, Waze Live and Waze IL use their respective tile hosts. |
-| [Wikimedia](https://foundation.wikimedia.org/wiki/Policy:Maps_Terms_of_Use) | Wikimedia Maps with OpenStreetMap credits. |
 
 ## Layer panel and keys
 
@@ -50,7 +49,7 @@ The panel inside the map groups six İstanbul layers under Türkiye. **OpenStree
 
 The **API key** section is optional. The [defaults](../src/map/defaults.js) include a public Thunderforest browser key. Other providers start with their original addresses. Overrides are masked and stay in the current page's memory. Clear a field and apply to restore its default. Every client-side key can be observed in browser requests. Use provider domain restrictions and quotas where available.
 
-Some sources are legacy or unofficial endpoints. Verify usage rights and attribution with each provider before deployment, particularly for sponsored use. Tile availability depends on coverage, credentials, network and provider policy. The İstanbul 2015 and relief proxy returned HTTP 407 during checks and Wikimedia returned 403. Failed tiles leave the local geometry accessible.
+Some sources are legacy or unofficial endpoints. Verify usage rights and attribution with each provider before deployment, particularly for sponsored use. Tile availability depends on coverage, credentials, network and provider policy. Failed tiles leave the local geometry accessible.
 
 Add new tile templates and trusted attribution HTML in the catalogue. Rebuild to refresh the image host allowlist. Use `hex: true` for compatible İstanbul caches.
 
@@ -59,7 +58,7 @@ Add new tile templates and trusted attribution HTML in the catalogue. Rebuild to
 The gallery uses static samples, independent of the open file. The extra maps use samples from the listed services. Berlin railway and Hamburg seamark previews use a matching OpenStreetMap background. Yandex Hybrid combines the satellite and label samples. Each provider retains its own rights. Check the provider's terms before reusing a sample elsewhere.
 
 - [Thunderforest](https://www.thunderforest.com/maps/) publishes examples of its nine styles used here. The CARTO samples come from its [basemap style catalogue](https://github.com/CartoDB/basemap-styles/tree/master/cartocss/web-styles).
-- The original [Google](https://developers.google.com/maps/documentation/maps-static/start) and [Yandex](https://yandex.ru/dev/jsapi-v2-1/doc/en/v2-1/dg/concepts/geoobjects) examples come from their documentation. The [Wikimedia sample](https://www.mediawiki.org/wiki/Help:Extension:Kartographer) shows the Kartographer style.
+- The original [Google](https://developers.google.com/maps/documentation/maps-static/start) and [Yandex](https://yandex.ru/dev/jsapi-v2-1/doc/en/v2-1/dg/concepts/geoobjects) examples come from their documentation.
 - [İstanbul's city map](https://sehirharitasi.ibb.gov.tr/) supplies the archive and relief previews. The street, 2020 aerial, gray and dark samples show the Golden Horn.
 - OpenStreetMap, OpenTopoMap, OSM France, Esri and Waze samples come from the services listed above. Waze and Waze Live share an identical sample. Waze IL uses a view of Tel Aviv.
 

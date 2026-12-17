@@ -148,11 +148,18 @@ test('layer gallery uses local previews and İstanbul hexadecimal tile addresses
   await expect(page.locator('[data-region="TR"] [data-layer^="istanbul"]')).toHaveCount(6)
   await expect(page.locator('#cards h3').first()).toHaveText('World')
   expect(outbound).toEqual([])
-  await page.locator('[data-layer="istanbul"]').click()
-  await expect(page.locator('.leaflet-tile-loaded').first()).toHaveAttribute('src',
-    /cbssrcache\.ibb\.gov\.tr\/Rehber\/Layers\/_alllayers\/L\d{2}\/R[a-f0-9]{8}\/C[a-f0-9]{8}\.png/)
-  await expect(page.locator('.leaflet-control-attribution')).toContainText('İstanbul Büyükşehir')
-  await page.locator('#layers').click()
+  for (const [id, path, extension] of [
+    ['istanbul', 'Rehber', 'png'],
+    ['istanbul-2015', 'Uydu_2015', 'jpg'],
+    ['istanbul-relief', 'KabartmaHarita', 'jpg'],
+  ]) {
+    await page.locator('[data-layer="' + id + '"]').click()
+    const prefix = 'https://cbssrcache.ibb.gov.tr/' + path + '/Layers/_alllayers/'
+    const tile = page.locator('#map .leaflet-tile-loaded[src^="' + prefix + '"]').first()
+    await expect(tile).toHaveAttribute('src', new RegExp('/L[0-9]{2}/R[a-f0-9]{8}/C[a-f0-9]{8}[.]' + extension + '$'))
+    await expect(page.locator('.leaflet-control-attribution')).toContainText('İstanbul Büyükşehir')
+    await page.locator('#layers').click()
+  }
   await page.locator('[data-layer="none"]').click()
   await expect(page.locator('.leaflet-control-attribution')).toBeEmpty()
 })
@@ -240,7 +247,6 @@ test('direct Google, Waze and Yandex maps need no key dialog', async ({ page }) 
   })
   for (const [id, url] of [
     ['google', 'www.google.com/maps/vt?lyrs=m&hl=en&gl=US'],
-    ['wikimedia', 'png?lang=en'],
     ['waze', 'worldtiles1.waze.com/tiles/'],
     ['tf-cycle', 'tile.thunderforest.com/cycle/'],
     ['yandex', 'lang=en_US&projection=web_mercator'],
