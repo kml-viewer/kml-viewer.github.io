@@ -74,53 +74,62 @@ export function setupGallery(onChange) {
   filter.oninput = () => display(showDetails)
 
   const category = layer => layer.country || layer.group || '001'
-  for (const overlay of [false, true]) {
-    const groups = new Map()
-    for (const [id, layer] of Object.entries(layers)) {
-      if (Boolean(layer.overlay) !== overlay) continue
-      const country = category(layer)
-      if (!groups.has(country)) {
-        const heading = document.createElement('h3')
-        heading.textContent = t.regions[country] || country
-        const group = document.createElement('div')
-        group.dataset.region = country
-        if (overlay) group.dataset.overlay = ''
-        groups.set(country, group)
-        cards.append(heading, group)
-      }
-      const group = groups.get(country)
-      // A flat preferences list avoids optgroup index offsets in WebKit 16.
-      const prefix = layer.country ? t.regions[country] + ' · ' : ''
-      if (!overlay) preference.add(new Option(prefix + layer.name, id))
-      const card = document.createElement('button')
-      card.dataset.layer = id
-      const art = document.createElement('span')
-      art.className = 'preview'
-      if (layer.background) art.style.backgroundImage = 'url(/assets/map-layers/' + layer.background + ')'
-      const source = layerPreview(id)
-      if (source) {
-        const image = new Image()
-        image.alt = ''
-        image.loading = 'lazy'
-        image.decoding = 'async'
-        image.src = source
-        art.append(image)
-      } else art.classList.add('empty')
-      const label = document.createElement('span')
-      label.textContent = layer.name.replace(country + ' · ', '')
-      card.append(art, label)
-      card.onclick = () => {
-        if (overlay) {
-          if (overlays.has(id)) overlays.delete(id)
-          else overlays.add(id)
-          update()
-          return
+  // A flat preferences list avoids optgroup index offsets in WebKit 16.
+  for (const [id, layer] of Object.entries(layers)) {
+    if (layer.overlay) continue
+    const prefix = layer.country ? t.regions[layer.country] + ' · ' : ''
+    preference.add(new Option(prefix + layer.name, id))
+  }
+
+  // A visitor may never need the gallery. Defer its preview images and
+  // controls until the first time the panel opens, then reuse the cards.
+  function buildCards() {
+    for (const overlay of [false, true]) {
+      const groups = new Map()
+      for (const [id, layer] of Object.entries(layers)) {
+        if (Boolean(layer.overlay) !== overlay) continue
+        const country = category(layer)
+        if (!groups.has(country)) {
+          const heading = document.createElement('h3')
+          heading.textContent = t.regions[country] || country
+          const group = document.createElement('div')
+          group.dataset.region = country
+          if (overlay) group.dataset.overlay = ''
+          groups.set(country, group)
+          cards.append(heading, group)
         }
-        select(id)
-        close()
-        toggle.focus()
+        const group = groups.get(country)
+        const card = document.createElement('button')
+        card.setAttribute('aria-pressed', String(overlay ? overlays.has(id) : provider.value === id))
+        card.dataset.layer = id
+        const art = document.createElement('span')
+        art.className = 'preview'
+        if (layer.background) art.style.backgroundImage = 'url(/assets/map-layers/' + layer.background + ')'
+        const source = layerPreview(id)
+        if (source) {
+          const image = new Image()
+          image.alt = ''
+          image.loading = 'lazy'
+          image.decoding = 'async'
+          image.src = source
+          art.append(image)
+        } else art.classList.add('empty')
+        const label = document.createElement('span')
+        label.textContent = layer.name.replace(country + ' · ', '')
+        card.append(art, label)
+        card.onclick = () => {
+          if (overlay) {
+            if (overlays.has(id)) overlays.delete(id)
+            else overlays.add(id)
+            update()
+            return
+          }
+          select(id)
+          close()
+          toggle.focus()
+        }
+        group.append(card)
       }
-      group.append(card)
     }
   }
 
@@ -147,12 +156,15 @@ export function setupGallery(onChange) {
   select(navigator.onLine ? 'street' : 'none')
   toggle.onclick = () => {
     if (!gallery.hidden) return close()
+    if (!cards.childElementCount) buildCards()
     gallery.hidden = false
     toggle.setAttribute('aria-expanded', 'true')
     display(false)
-    const active = cards.querySelector('[aria-pressed=true]')
-    if (active.getBoundingClientRect().bottom > gallery.getBoundingClientRect().bottom) {
-      active.scrollIntoView({ block: 'center' })
+    // Scroll only the panel. Moving the page can shift the controls mid-click.
+    const active = cards.querySelector('[aria-pressed=true]').getBoundingClientRect()
+    const panel = gallery.getBoundingClientRect()
+    if (active.bottom > panel.bottom) {
+      gallery.scrollTop = active.top - panel.top - (panel.height - active.height) / 2
     }
   }
   gallery.querySelector('.icon').onclick = () => { close(); toggle.focus() }

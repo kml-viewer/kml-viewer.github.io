@@ -73,6 +73,9 @@ test('sitemap and robots are readable at the exact submitted URLs', async ({ pag
 
 test('desktop and phone layouts keep map controls and sponsor placement accessible', async ({ page }) => {
   await page.goto('/')
+  const mapStyles = page.locator('link[href="/vendor/leaflet.css"], link[href="/src/map/viewer.css"]')
+  await expect(mapStyles).toHaveCount(0)
+  await expect(page.locator('link[rel=preload][href="/assets/map.svg"]')).toHaveCount(1)
   await page.locator('#drop .privacy').click()
   await page.locator('#preference').selectOption('none')
   await page.locator('#privacy .primary').click()
@@ -89,6 +92,7 @@ test('desktop and phone layouts keep map controls and sponsor placement accessib
     expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width)
     await page.locator('#sample').click()
     await expect(page.locator('#viewer')).toBeVisible({ timeout: 15000 })
+    await expect(mapStyles).toHaveCount(2)
     const map = await page.locator('#map').boundingBox()
     const sidebar = await page.locator('aside').boundingBox()
     expect(map.x).toBe(0)

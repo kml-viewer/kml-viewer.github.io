@@ -6,15 +6,23 @@ import { t } from '../lib/i18n.js'
 
 const locale = mapLanguage(t.lang)
 
-// Load the browser bundle as a classic script. Older Leaflet UMD builds
-// use top-level "this" to publish L, which is undefined in ES modules.
-await new Promise((resolve, reject) => {
-  const script = document.createElement('script')
-  script.src = new URL('/vendor/leaflet.js', import.meta.url)
-  script.onload = resolve
-  script.onerror = () => reject(Error(t.error))
-  document.head.append(script)
-})
+// Load styles alongside the classic Leaflet UMD script on first use. Keep
+// Leaflet's defaults before the app rules and wait for layout before fitting.
+function loadAsset(path) {
+  return new Promise((resolve, reject) => {
+    const css = path.endsWith('.css')
+    const element = document.createElement(css ? 'link' : 'script')
+    if (css) {
+      element.rel = 'stylesheet'
+      element.href = path
+    } else element.src = path
+    element.onload = resolve
+    element.onerror = () => reject(Error(t.error))
+    if (path === '/vendor/leaflet.css') document.querySelector('link[rel="stylesheet"]').before(element)
+    else document.head.append(element)
+  })
+}
+await Promise.all(['/vendor/leaflet.js', '/vendor/leaflet.css', '/src/map/viewer.css'].map(loadAsset))
 
 const L = window.L
 export function draw({ type, points }, style) {

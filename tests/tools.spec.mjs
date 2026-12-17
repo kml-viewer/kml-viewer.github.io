@@ -123,9 +123,13 @@ test('layer gallery uses local previews and İstanbul hexadecimal tile addresses
   page.on('request', request => {
     if (request.url().startsWith('https:')) outbound.push(request.url())
   })
+  await expect(page.locator('#cards img')).toHaveCount(0)
   await page.locator('#sample').click()
   await page.locator('#layers').click()
   await expect(page.locator('#gallery')).toBeVisible()
+  await expect(page.locator('[data-region="Yandex"] [data-layer^="yandex"]')).toHaveCount(4)
+  await expect(page.locator('[data-layer*="traffic"]')).toHaveCount(0)
+  await expect(page.locator('[data-layer=none]')).toHaveAttribute('aria-pressed', 'true')
   const cards = page.locator('#cards button')
   await expect(cards.nth(0)).toHaveText('OpenStreetMap')
   await expect(cards.nth(1)).toHaveText('OpenStreetMap (Backup)')
@@ -203,6 +207,7 @@ test('keyed layers use the matching service and clear credits on removal', async
   await page.locator('#sample').click()
   await page.locator('#layers').click()
   await page.locator('#gallery summary').click()
+  await expect(page.locator('#gallery details[open]')).toHaveCount(1)
   for (const key of ['google', 'yandex', 'carto', 'thunderforest']) {
     await page.locator('[data-key="' + key + '"]').fill('mock-key')
   }
@@ -233,8 +238,6 @@ test('direct Google, Waze and Yandex maps need no key dialog', async ({ page }) 
   await page.locator('#picker').setInputFiles({
     name: 'point.kml', mimeType: 'application/octet-stream', buffer: Buffer.from(xml),
   })
-  await expect(page.locator('[data-region="Yandex"] [data-layer^="yandex"]')).toHaveCount(4)
-  await expect(page.locator('[data-layer*="traffic"]')).toHaveCount(0)
   for (const [id, url] of [
     ['google', 'www.google.com/maps/vt?lyrs=m&hl=en&gl=US'],
     ['wikimedia', 'png?lang=en'],

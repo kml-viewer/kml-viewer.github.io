@@ -34,8 +34,10 @@
   <script type="application/ld+json" id="faq-schema">{{structuredFaq}}</script>
   <script type="application/json" id="messages">{{messages}}</script>
   <link rel="preload" href="/vendor/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/vendor/leaflet.css">
+  <link rel="preload" href="/assets/map.svg" as="image" fetchpriority="high">
   <link rel="stylesheet" href="/src/styles.css">
+  <link rel="modulepreload" href="/src/map/layers.js">
+  <link rel="modulepreload" href="/src/map/catalogue.js">
   <script type="module" src="/src/app.js"></script>
 </head>
 <body>
