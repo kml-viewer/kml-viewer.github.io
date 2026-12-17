@@ -35,7 +35,7 @@ const template = await source('index.html')
 const amp = await source('amp.html')
 const manifest = JSON.parse(await source('manifest.webmanifest'))
 const tileHosts = [...new Set(Object.values(layers).flatMap(l =>
-  [l.url, l.withKey, l.overlay, l.labels].filter(Boolean).flatMap(url =>
+  [l.url, l.withKey, l.overlay].filter(Boolean).flatMap(url =>
     ['a', 'b', 'c'].map(subdomain => new URL(url.replace('{s}', subdomain)).origin))))].join(' ')
 const links = locales.map(({ data, canonical }) => [data.lang, canonical])
 links.push(['x-default', origin])

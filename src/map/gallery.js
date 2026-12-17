@@ -54,7 +54,7 @@ export function setupGallery(onChange) {
 
   // Blank overrides use the source's original public configuration.
   const inputs = []
-  for (const brand of ['CARTO', 'Google', 'HGM', 'Thunderforest', 'Yandex']) {
+  for (const brand of ['CARTO', 'Google', 'Thunderforest', 'Yandex']) {
     const label = document.createElement('label')
     const field = document.createElement('input')
     field.type = 'password'

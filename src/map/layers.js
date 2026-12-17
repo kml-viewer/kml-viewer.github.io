@@ -79,22 +79,6 @@ for (const [id, name, service] of [
     url: 'https://cbsproxy.ibb.gov.tr/?' + service + '/Layers/_alllayers/L{z}/R{y}/C{x}.jpg',
   }
 }
-const hgm = {
-  country: 'TR', key: 'hgm', maxNativeZoom: 19, bounds: [[35.5, 25], [42.5, 45.1]],
-  attribution: '© <a href="https://www.harita.gov.tr/">HGM Atlas</a>',
-}
-const atlas = 'https://atlas.harita.gov.tr/webservis/'
-layers['hgm-political'] = {
-  ...hgm, name: 'HGM Atlas Siyasi', style: 'hot',
-  url: 'https://basemaps.atlas.gov.tr/siyasi/{z}/{x}/{y}.png',
-  withKey: atlas + 'harita/hgm_siyasi/{z}/{x}/{y}.png?apikey={key}',
-}
-layers['hgm-aerial'] = {
-  ...hgm, name: 'HGM Atlas Hava', style: 'aerial',
-  url: 'https://basemaps.atlas.gov.tr/hava/{z}/{x}/{y}.png',
-  withKey: atlas + 'ortofoto/{z}/{x}/{y}.jpg?apikey={key}',
-  labels: atlas + 'harita/hgm_ortofoto/{z}/{x}/{y}.png?apikey={key}',
-}
 layers.google = {
   name: 'Google Maps', style: 'city', key: 'google', maxNativeZoom: 20,
   url: 'https://www.google.com/maps/vt?lyrs=m&gl=tr&x={x}&y={y}&z={z}',
@@ -134,7 +118,7 @@ export function resolveLayer(id) {
   const layer = layers[id]
   if (!layer.key || !keys[layer.key]) return layer
   if (layer.key === 'carto') return { ...layer, url: layer.url + '?key={key}' }
-  return { ...layer, url: layer.withKey || layer.url, overlay: layer.labels || layer.overlay }
+  return { ...layer, url: layer.withKey || layer.url }
 }
 
 export function tileUrl(layer, coords) {

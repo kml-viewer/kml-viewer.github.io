@@ -127,7 +127,9 @@ test('layer gallery uses local previews and İstanbul hexadecimal tile addresses
   await page.locator('#layers').click()
   await expect(page.locator('#gallery')).toBeVisible()
   expect(await page.locator('#cards button').count()).toBeGreaterThan(20)
-  await expect(page.locator('.map-area #gallery [data-region="TR"] button')).toHaveCount(8)
+  const regional = page.locator('.map-area #gallery [data-region="TR"] button')
+  await expect(regional).toHaveCount(6)
+  await expect(page.locator('[data-region="TR"] [data-layer^="istanbul"]')).toHaveCount(6)
   await expect(page.locator('#cards h3').first()).toHaveText('World')
   expect(outbound).toEqual([])
   await page.locator('[data-layer="istanbul"]').click()
@@ -175,14 +177,13 @@ test('keyed layers use the matching service and clear credits on removal', async
   await page.locator('#sample').click()
   await page.locator('#layers').click()
   await page.locator('#gallery summary').click()
-  for (const key of ['google', 'hgm', 'yandex', 'carto', 'thunderforest']) {
+  for (const key of ['google', 'yandex', 'carto', 'thunderforest']) {
     await page.locator('[data-key="' + key + '"]').fill('mock-key')
   }
   await page.locator('#apply-keys').click()
   await page.locator('#layers').click()
   const attribution = page.locator('.leaflet-control-attribution')
   for (const [id, url, credit] of [
-    ['hgm-aerial', 'atlas.harita.gov.tr/webservis/ortofoto/', 'HGM Atlas'],
     ['carto-night', 'basemaps.cartocdn.com/dark_all/', 'CARTO'],
     ['tf-cycle', 'tile.thunderforest.com/cycle/', 'Thunderforest'],
     ['yandex', 'tiles.api-maps.yandex.ru/v1/tiles/', 'Yandex'],
@@ -192,7 +193,6 @@ test('keyed layers use the matching service and clear credits on removal', async
     await page.locator('[data-layer="' + id + '"]').click()
     await expect(page.locator('.leaflet-tile-loaded[src*="' + url + '"]').first()).toHaveAttribute('src', /mock-key/)
     await expect(attribution).toContainText(credit)
-    if (id === 'hgm-aerial') await expect(page.locator('img[src*="hgm_ortofoto"]').first()).toBeVisible()
   }
   await page.locator('#layers').click()
   await page.locator('[data-layer=none]').click()
