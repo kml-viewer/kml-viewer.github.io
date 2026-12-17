@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Istanbul waterfront</name>
+    <Style id="park">
+      <LineStyle><color>ff51860d</color><width>2</width></LineStyle>
+      <PolyStyle><color>554dc326</color></PolyStyle>
+    </Style>
+    <Placemark>
+      <name>Golden Horn</name>
+      <description>A sample route along the water, from the bridge to the Bosphorus.</description>
+      <LineString>
+        <coordinates>
+          28.9610,41.0231 28.9641,41.0219 28.9670,41.0204 28.9710,41.0195
+          28.9746,41.0187 28.9790,41.0180 28.9824,41.0183 28.9875,41.0185
+          28.9927,41.0199 28.9972,41.0230 29.0012,41.0267 29.0076,41.0312
+          29.0133,41.0355 29.0202,41.0381 29.0265,41.0392
+        </coordinates>
+      </LineString>
+    </Placemark>
+    <Placemark>
+      <name>Gülhane Park</name>
+      <styleUrl>#park</styleUrl>
+      <description>Approximate park boundary on the historic peninsula.</description>
+      <Polygon>
+        <outerBoundaryIs><LinearRing>
+          <coordinates>
+            28.9781,41.0114 28.9786,41.0127 28.9825,41.0157 28.9847,41.0159
+            28.9855,41.0148 28.9819,41.0129 28.9794,41.0109 28.9781,41.0114
+          </coordinates>
+        </LinearRing></outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Galata Tower</name>
+      <description>A stone tower overlooking the Golden Horn.</description>
+      <ExtendedData><Data name="District"><value>Beyoğlu</value></Data></ExtendedData>
+      <Point><coordinates>28.9741,41.0256,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Maiden’s Tower</name>
+      <description>A landmark on a small island off the Asian shore.</description>
+      <Point><coordinates>29.0041,41.0211,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Dolmabahçe Palace</name>
+      <description>A waterfront palace on the European side of Istanbul.</description>
+      <Point><coordinates>29.0005,41.0392,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Topkapı Palace</name>
+      <Point><coordinates>28.9840,41.0115,0</coordinates></Point>
+    </Placemark>
+  </Document>
+</kml>

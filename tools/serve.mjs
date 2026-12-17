@@ -1,0 +1,31 @@
+import { readFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { extname } from 'node:path'
+
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2',
+  '.kml': 'application/vnd.google-earth.kml+xml',
+  '.webmanifest': 'application/manifest+json',
+  '.xml': 'application/xml',
+  '.txt': 'text/plain',
+}
+
+const port = Number(process.env.PORT ?? 4319)
+createServer(async (request, response) => {
+  try {
+    const { pathname } = new URL(request.url, 'http://localhost')
+    const path = pathname === '/' ? 'index.html' : pathname.slice(1)
+    const type = types[extname(path)]
+    if (!type || !/^(?:(?:assets|vendor|icons|banners)\/)?[\w.-]+$/.test(path)) throw Error()
+    const content = await readFile(path)
+    response.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' })
+    response.end(content)
+  } catch {
+    response.writeHead(404).end()
+  }
+}).listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + port))
