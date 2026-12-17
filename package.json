@@ -4,7 +4,8 @@
   "type": "module",
   "packageManager": "pnpm@10.34.9",
   "scripts": {
-    "dev": "node tools/serve.mjs",
+    "dev": "nodemon --watch tools/serve.mjs --watch src --watch index.html --watch sw.js --ext mjs,js,css,html --delay 250ms tools/serve.mjs --dev",
+    "preview": "node tools/serve.mjs",
     "vendor": "node tools/vendor.mjs",
     "test": "playwright test"
   },
@@ -12,6 +13,7 @@
     "@fontsource-variable/dm-sans": "5.3.1",
     "@playwright/test": "1.65.1",
     "fflate": "0.8.4",
-    "leaflet": "1.9.4"
+    "leaflet": "1.9.4",
+    "nodemon": "^3.1.14"
   }
 }

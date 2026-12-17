@@ -19,13 +19,18 @@ const types = {
   '.txt': 'text/plain',
 }
 
+// Replace any installed offline worker during development. A pass-through
+// worker lets each refresh read the current sources without clearing storage.
+const devWorker = `self.addEventListener('install', event => event.waitUntil(self.skipWaiting()))
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))`
+
 async function serve(request, response) {
   try {
     const { pathname } = new URL(request.url, 'http://localhost')
     const path = pathname === '/' ? 'index.html' : pathname.slice(1)
     const type = types[extname(path)]
     if (!type || !/^(?:(?:src|assets|vendor|icons|banners)\/)?[\w.-]+$/.test(path)) throw Error()
-    const content = await readFile(path)
+    const content = path === 'sw.js' && process.argv.includes('--dev') ? devWorker : await readFile(path)
     response.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' })
     response.end(content)
   } catch {

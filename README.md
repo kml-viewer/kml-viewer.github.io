@@ -31,6 +31,8 @@ pnpm dev
 
 Open [the local viewer](http://127.0.0.1:47823/). On Windows with PowerShell script execution disabled, use `pnpm.cmd` for these commands.
 
+`pnpm dev` uses nodemon to restart the server on changes to the app, the HTML, the service worker or the server itself. Refresh the tab to see your edits. Development requests bypass the offline cache. Stop the development server and run `pnpm preview` to exercise the production service worker.
+
 ```sh
 pnpm exec playwright install chromium firefox webkit
 pnpm test
