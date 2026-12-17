@@ -127,7 +127,7 @@ $('#edit').onclick = async () => {
   cancelLoading()
   const id = request
   const { editTable } = await import('./editor/table.js')
-  if (id === request) editTable(current, original, features, provider.value, applyChanges)
+  if (id === request) editTable(current, original, features, provider.value, applyChanges, $('#filename').textContent, chooseEntry)
 }
 async function applyChanges(data) {
   const { createMap } = await import('./map/map.js')

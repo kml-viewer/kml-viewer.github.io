@@ -1,15 +1,25 @@
 import { t } from '../lib/i18n.js'
-import { collectShapes, parseKml } from '../lib/kml.js'
+import { addPoint, mergeFile } from './merge.js'
+import { downloadKml } from '../lib/files.js'
+import { collectShapes, parseKml, readFile } from '../lib/kml.js'
 import { basemap, draw } from '../map/map.js'
 import { setText } from './placemark.js'
 
 const $ = selector => document.querySelector(selector)
 
 // Keep the editable XML tree separate from the live viewer until Apply.
-function rows(body, items, append) {
+function rows(body, items, append, offset = 0) {
   body.replaceChildren()
   body.closest('.sheet').scrollTop = 0
-  let next = 0
+  let next = offset
+  if (offset) {
+    const cell = body.insertRow().insertCell()
+    cell.colSpan = 3
+    const previous = document.createElement('button')
+    previous.textContent = '↑ ' + t.more
+    previous.onclick = () => rows(body, items, append, Math.max(0, offset - 50))
+    cell.append(previous)
+  }
   function more() {
     const end = Math.min(next + 50, items.length)
     while (next < end) {
@@ -64,7 +74,7 @@ function vertices(node) {
   return result
 }
 
-export function editTable(current, original, features, provider, apply) {
+export function editTable(current, original, features, provider, apply, filename, chooseEntry) {
   const dialog = $('#editor')
   const error = dialog.querySelector('[role=alert]')
   const filter = $('#filter-rows')
@@ -130,7 +140,7 @@ export function editTable(current, original, features, provider, apply) {
     rows(coords, points, vertexRow)
     preview()
   }
-  function render() {
+  function render(focus = 0) {
     if (!validate()) return
     const query = filter.value.toLocaleLowerCase(t.lang)
     const items = nodes.filter(item => item.name.toLocaleLowerCase(t.lang).includes(query))
@@ -147,8 +157,13 @@ export function editTable(current, original, features, provider, apply) {
         }
         input.onfocus = () => select(row, item)
       }
-      if (i === 0) select(row, item)
-    })
+      if (i === focus) select(row, item)
+    }, Math.max(0, focus - 25))
+    if (focus && selected?.isConnected) {
+      const name = selected.querySelector('input')
+      name.focus()
+      name.select()
+    }
     if (!items.length) {
       const message = body.insertRow().insertCell()
       message.colSpan = 3
@@ -158,7 +173,7 @@ export function editTable(current, original, features, provider, apply) {
       $('#geometry').textContent = ''
     }
   }
-  function load(xml, records) {
+  function load(xml, records, focus) {
     source = xml
     changed = false
     doc = new DOMParser().parseFromString(xml, 'application/xml')
@@ -168,21 +183,73 @@ export function editTable(current, original, features, provider, apply) {
     }))
     filter.value = ''
     invalid.clear()
-    render()
+    render(focus)
   }
   load(current, features)
   tiles.setProvider(provider)
-  filter.oninput = render
+  filter.oninput = () => render()
   $('#reset').onclick = () => load(original, parseKml(original).features)
+  const picker = $('#import-picker')
+  const controls = Array.from(dialog.querySelectorAll('.edit-actions button, .editor-buttons button'))
+  function showError(e) {
+    error.textContent = e.message || t.invalid
+    error.hidden = false
+  }
+  function serialize() {
+    return changed ? new XMLSerializer().serializeToString(doc) : source
+  }
+  function append(update) {
+    // Work on a detached copy, so a failed import leaves the draft intact.
+    const draft = doc.cloneNode(true)
+    update(draft)
+    const xml = new XMLSerializer().serializeToString(draft)
+    const { features } = parseKml(xml)
+    if (features.length <= nodes.length) throw Error(t.noData)
+    load(xml, features, nodes.length)
+  }
+  $('#add-row').onclick = () => {
+    if (!validate()) return
+    try {
+      append(draft => addPoint(draft, t.placemark + ' ' + (nodes.length + 1), map.getCenter().wrap()))
+    } catch (e) { showError(e) }
+  }
+  // A click on the preview places a single point without changing its elevation.
+  map.on('click', event => {
+    if (!active || active.feature.shapes.length !== 1 || active.feature.shapes[0].type !== 'Point') return
+    const { lat, lng } = event.latlng.wrap()
+    const inputs = coords.querySelectorAll('input')
+    inputs[0].value = lng.toFixed(6)
+    inputs[1].value = lat.toFixed(6)
+    inputs[0].dispatchEvent(new Event('input'))
+  })
+  $('#export-draft').onclick = () => {
+    if (!validate()) return
+    try { downloadKml(parseKml(serialize()).xml, filename) } catch (e) { showError(e) }
+  }
+  $('#import').onclick = () => { if (validate()) picker.click() }
+  picker.onchange = async () => {
+    const file = picker.files[0]
+    picker.value = ''
+    if (!file || !validate()) return
+    const handler = picker.onchange
+    const currentSession = () => dialog.open && handler === picker.onchange
+    for (const button of controls) button.disabled = true
+    try {
+      const data = await readFile(file, names => currentSession() ? chooseEntry(names) : null)
+      if (currentSession() && data && validate()) append(draft => mergeFile(draft, data.xml, data.entry || file.name))
+    } catch (e) {
+      if (currentSession()) showError(e)
+    } finally {
+      if (currentSession()) for (const button of controls) button.disabled = false
+    }
+  }
   $('#apply').onclick = async () => {
     if (!validate()) return invalid.values().next().value.querySelector('input').focus()
     try {
-      const text = changed ? new XMLSerializer().serializeToString(doc) : source
-      await apply(parseKml(text))
+      await apply(parseKml(serialize()))
       dialog.close()
     } catch (e) {
-      error.textContent = e.message || t.invalid
-      error.hidden = false
+      showError(e)
     }
   }
   dialog.onclose = () => {
@@ -193,6 +260,11 @@ export function editTable(current, original, features, provider, apply) {
     coords.replaceChildren()
     filter.value = ''
     $('#geometry').textContent = ''
+    for (const button of controls) {
+      button.disabled = false
+      button.onclick = null
+    }
+    picker.onchange = null
     $('#reset').onclick = $('#apply').onclick = filter.oninput = dialog.onclose = null
   }
 }

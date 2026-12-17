@@ -40,3 +40,9 @@ Uncompressed files have no fixed file-size cutoff. The input, decoded XML, docum
 ## Offline access
 
 After the service worker installs, reopen the viewer and choose a local file. **No basemap** works offline. Remote URLs, online map tiles and place searches require a connection. In the Playwright Firefox 99 and 107 builds, keep the tab open for offline use. The application can register as a file handler when installed in browsers supporting the File Handling API.
+
+## Extending a document
+
+In **Edit**, **Add row** appends a point at the center of the preview. Enter its name and coordinates, or click the mini map to move a single point. **Import** appends a supported file as a folder in the draft. Pick a dataset for mixed ZIP archives. Imported styles and local style references receive distinct IDs when necessary.
+
+**Download** in the editor saves a KML copy of the current draft and keeps the editor open. **Apply** updates the main map. Closing the editor discards edits made since opening it. **Revert** restores the original document, including its original row count.

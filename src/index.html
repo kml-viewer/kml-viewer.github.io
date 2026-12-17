@@ -226,6 +226,12 @@
     <button class="icon dismiss" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
     <h2 id="editor-title">{{edit}}</h2>
     <p>{{saveHint}}</p>
+    <div class="edit-actions">
+      <button class="btn" id="add-row"><svg><use href="#pin"/></svg>+ {{addRow}}</button>
+      <button class="btn" id="import"><svg><use href="#folder"/></svg>{{importFile}}</button>
+      <input type="file" id="import-picker" accept=".kml,.kmz,.geojson,.json,.gpx,.zip" hidden>
+      <button class="btn" id="export-draft"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>{{download}}</button>
+    </div>
     <div class="edit-grid">
       <div class="edit-list">
         <input type="search" aria-label="{{find}}" placeholder="{{find}}" id="filter-rows">

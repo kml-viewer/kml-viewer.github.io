@@ -284,8 +284,12 @@ body.viewing main { display: flex; flex-direction: column; padding: 0; }
 .toolbar .btn { height: 35px; padding-inline: 12px; font-size: 14px; }
 .dirty::after { content: " •"; color: var(--accent); }
 #editor { width: min(96%, 1160px); padding: 22px; }
+.edit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 0 12px; }
+#editor .edit-actions .btn { margin-top: 0; height: auto; min-height: 35px; padding: 7px 10px; font-size: 14px; }
+.edit-actions svg { width: 17px; height: 17px; }
+#export-draft { margin-inline-start: auto; }
 .edit-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(325px, 2fr); gap: 16px; }
-.edit-list, .edit-position { display: flex; flex-direction: column; min-width: 0; height: clamp(325px, 59vh, 700px); }
+.edit-list, .edit-position { display: flex; flex-direction: column; min-width: 0; height: clamp(325px, 54vh, 700px); }
 #editor #filter-rows { margin-top: 0; }
 .sheet { overflow: auto; border: 1px solid var(--border); border-radius: 10px; overscroll-behavior: contain; }
 .sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
@@ -316,6 +320,9 @@ body.viewing main { display: flex; flex-direction: column; padding: 0; }
 @media (max-width: 760px) {
   .edit-grid { grid-template-columns: minmax(0,1fr); gap: 10px; }
   #editor { padding: 14px; }
+  .edit-actions { gap: 5px; }
+  #editor .edit-actions .btn { font-size: 13px; padding: 7px; flex: 1 0 auto; }
+  .edit-actions svg { display: none; }
   #editor p { font-size: 13px; margin: 6px 0; }
   .edit-list { height: max(185px, 26vh); }
   .edit-position { height: max(225px, 37vh); }

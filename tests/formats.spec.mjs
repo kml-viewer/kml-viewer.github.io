@@ -157,3 +157,40 @@ test('malformed and unsupported imports leave the open map intact', async ({ pag
     await page.locator('#notice button').click()
   }
 })
+
+test('add a point, merge an archive and download the draft before applying', async ({ page }) => {
+  const doc = name => '<kml xmlns="http://www.opengis.net/kml/2.2"><Document><Style id="red"/>' +
+    '<Placemark><name>' + name + '</name><styleUrl>#red</styleUrl>' +
+    '<Point><coordinates>29,41</coordinates></Point></Placemark></Document></kml>'
+  await upload(page, 'home.kml', doc('Home'))
+  await page.locator('#edit').click()
+  await page.locator('#add-row').click()
+  const rows = page.locator('#edit-rows tr')
+  await expect(rows).toHaveCount(2)
+  await rows.nth(1).locator('input').fill('Pier')
+  await page.locator('#vertices input').first().fill('27.25')
+  await page.locator('#vertices input').nth(1).fill('40.5')
+  const importPicker = page.locator('#import-picker')
+  await importPicker.setInputFiles({ name: 'bad.kml', mimeType: 'text/xml', buffer: Buffer.from('<bad/>') })
+  await expect(page.locator('#editor [role=alert]')).toBeVisible()
+  await expect(rows).toHaveCount(2)
+  await importPicker.setInputFiles({ name: 'both.zip', mimeType: 'application/zip',
+    buffer: Buffer.from(zipSync({ 'two.kml': strToU8(doc('Second')), 'walk.gpx': strToU8(gpx) })) })
+  await page.locator('#archive select').selectOption('two.kml')
+  await page.locator('#archive .primary').click()
+  await expect(rows).toHaveCount(3)
+  await expect(rows.last().locator('input')).toHaveValue('Second')
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-draft').click()])
+  expect(download.suggestedFilename()).toBe('home.kml')
+  const content = await readFile(await download.path(), 'utf8')
+  expect(content).toContain('27.25,40.5')
+  expect(content).toContain('#red-2')
+  expect(content).toContain('id="red-2"')
+  expect(content).toContain('Pier')
+  await expect(page.locator('#count')).toHaveText('1 feature')
+  await page.locator('#apply').click()
+  await expect(page.locator('#count')).toHaveText('3 features')
+  await page.locator('#edit').click()
+  await page.locator('#reset').click()
+  await expect(rows).toHaveCount(1)
+})
