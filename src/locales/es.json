@@ -1,5 +1,13 @@
 {
   "lang": "es",
+  "addRow": "Añadir fila",
+  "importFile": "Importar",
+  "overlays": "Capas superpuestas",
+  "acceptAll": "Aceptar todo",
+  "rejectAll": "Rechazar todo",
+  "customize": "Personalizar",
+  "usage": "Estadísticas de uso",
+  "replay": "Grabación de sesión",
   "name": "Español",
   "title": "Visor KML en línea",
   "summary": "Abre y edita archivos GeoJSON, GPX, ZIP, KML y KMZ en un mapa interactivo desde tu navegador.",

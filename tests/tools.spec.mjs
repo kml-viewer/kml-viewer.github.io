@@ -155,12 +155,14 @@ test('layer gallery uses local previews and İstanbul hexadecimal tile addresses
 
 test('language navigation serves localized static HTML, RTL and local controls', async ({ page }) => {
   await page.locator('#languages').selectOption('/tr/')
+  await page.waitForURL('**/tr/', { waitUntil: 'load' })
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
   await expect(page.locator('h1').first()).toContainText('Çevrimiçi')
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://kml-viewer.github.io/tr/')
   await expect(page.locator('link[rel=amphtml]')).toHaveAttribute('href', 'https://kml-viewer.github.io/tr/amp/')
   await page.locator('#drop .privacy').click()
-  expect(await page.locator('#analytics').isChecked()).toBe(false)
+  await expect(page.locator('#privacy')).toBeVisible()
+  expect(await page.locator('#analytics').isChecked()).toBe(true)
   await page.locator('#preference').selectOption('none')
   await page.locator('#privacy-apply').click()
   await page.locator('#sample').click()

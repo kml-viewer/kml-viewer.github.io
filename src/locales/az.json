@@ -1,5 +1,13 @@
 {
   "lang": "az",
+  "addRow": "Sətir əlavə et",
+  "importFile": "İdxal et",
+  "overlays": "Əlavə qatlar",
+  "acceptAll": "Hamısını qəbul et",
+  "rejectAll": "Hamısını rədd et",
+  "customize": "Fərdiləşdir",
+  "usage": "İstifadə statistikası",
+  "replay": "Sessiya qeydi",
   "name": "Azərbaycanca",
   "title": "Onlayn KML görüntüləyicisi",
   "summary": "GeoJSON, GPX, ZIP, KML və KMZ fayllarını brauzerinizdə interaktiv xəritədə açın və redaktə edin.",

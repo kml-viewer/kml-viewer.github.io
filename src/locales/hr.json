@@ -1,5 +1,13 @@
 {
   "lang": "hr",
+  "addRow": "Dodaj redak",
+  "importFile": "Uvezi",
+  "overlays": "Dodatni slojevi",
+  "acceptAll": "Prihvati sve",
+  "rejectAll": "Odbij sve",
+  "customize": "Prilagodi",
+  "usage": "Statistika upotrebe",
+  "replay": "Snimanje sesije",
   "name": "Hrvatski",
   "title": "KML preglednik na mreži",
   "summary": "Otvorite i uredite GeoJSON, GPX, ZIP, KML i KMZ datoteke na interaktivnoj karti u pregledniku.",

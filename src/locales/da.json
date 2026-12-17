@@ -1,5 +1,13 @@
 {
   "lang": "da",
+  "addRow": "Tilføj række",
+  "importFile": "Importér",
+  "overlays": "Ekstra lag",
+  "acceptAll": "Acceptér alle",
+  "rejectAll": "Afvis alle",
+  "customize": "Tilpas",
+  "usage": "Brugsstatistik",
+  "replay": "Sessionsoptagelse",
   "name": "Dansk",
   "title": "KML-viser online",
   "summary": "Åbn og rediger GeoJSON, GPX, ZIP, KML- og KMZ-filer på et interaktivt kort i browseren.",

@@ -1,5 +1,13 @@
 {
   "lang": "sk",
+  "addRow": "Pridať riadok",
+  "importFile": "Importovať",
+  "overlays": "Prekryvné vrstvy",
+  "acceptAll": "Prijať všetko",
+  "rejectAll": "Odmietnuť všetko",
+  "customize": "Prispôsobiť",
+  "usage": "Štatistiky používania",
+  "replay": "Záznam relácie",
   "name": "Slovenčina",
   "title": "Prehliadač KML online",
   "summary": "Otvárajte a upravujte súbory GeoJSON, GPX, ZIP, KML a KMZ na interaktívnej mape v prehliadači.",

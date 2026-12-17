@@ -1,5 +1,13 @@
 {
   "lang": "tr",
+  "addRow": "Satır ekle",
+  "importFile": "İçe aktar",
+  "overlays": "Ek katmanlar",
+  "acceptAll": "Tümünü kabul et",
+  "rejectAll": "Tümünü reddet",
+  "customize": "Özelleştir",
+  "usage": "Kullanım istatistikleri",
+  "replay": "Oturum kaydı",
   "name": "Türkçe",
   "title": "Çevrimiçi KML Görüntüleyici",
   "summary": "GeoJSON, GPX, ZIP, KML ve KMZ dosyalarını tarayıcınızda etkileşimli harita üzerinde açın ve düzenleyin.",

@@ -1,5 +1,13 @@
 {
   "lang": "hu",
+  "addRow": "Sor hozzáadása",
+  "importFile": "Importálás",
+  "overlays": "További rétegek",
+  "acceptAll": "Összes elfogadása",
+  "rejectAll": "Összes elutasítása",
+  "customize": "Testreszabás",
+  "usage": "Használati statisztikák",
+  "replay": "Munkamenet rögzítése",
   "name": "Magyar",
   "title": "Online KML-megjelenítő",
   "summary": "GeoJSON, GPX, ZIP, KML- és KMZ-fájlok megnyitása és szerkesztése interaktív térképen a böngészőben.",

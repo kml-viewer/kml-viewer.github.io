@@ -1,5 +1,13 @@
 {
   "lang": "ar",
+  "addRow": "إضافة صف",
+  "importFile": "استيراد",
+  "overlays": "طبقات إضافية",
+  "acceptAll": "قبول الكل",
+  "rejectAll": "رفض الكل",
+  "customize": "تخصيص",
+  "usage": "إحصاءات الاستخدام",
+  "replay": "تسجيل الجلسة",
   "name": "العربية",
   "title": "عارض KML عبر الإنترنت",
   "summary": "افتح ملفات GeoJSON، GPX، ZIP، KML وKMZ وحرّرها على خريطة تفاعلية في متصفحك.",

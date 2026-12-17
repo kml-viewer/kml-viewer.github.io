@@ -1,5 +1,13 @@
 {
   "lang": "sw",
+  "addRow": "Ongeza safu mlalo",
+  "importFile": "Leta",
+  "overlays": "Tabaka za ziada",
+  "acceptAll": "Kubali yote",
+  "rejectAll": "Kataa yote",
+  "customize": "Geuza kukufaa",
+  "usage": "Takwimu za matumizi",
+  "replay": "Rekodi ya kipindi",
   "name": "Kiswahili",
   "title": "Kitazamaji cha KML mtandaoni",
   "summary": "Fungua na uhariri faili za GeoJSON, GPX, ZIP, KML na KMZ kwenye ramani shirikishi katika kivinjari.",

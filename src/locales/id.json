@@ -1,5 +1,13 @@
 {
   "lang": "id",
+  "addRow": "Tambah baris",
+  "importFile": "Impor",
+  "overlays": "Lapisan tambahan",
+  "acceptAll": "Terima semua",
+  "rejectAll": "Tolak semua",
+  "customize": "Sesuaikan",
+  "usage": "Statistik penggunaan",
+  "replay": "Rekaman sesi",
   "name": "Bahasa Indonesia",
   "title": "Penampil KML online",
   "summary": "Buka dan edit berkas GeoJSON, GPX, ZIP, KML dan KMZ pada peta interaktif di peramban.",

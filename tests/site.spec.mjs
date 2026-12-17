@@ -200,3 +200,49 @@ test.describe('offline viewer', () => {
     }
   })
 })
+
+test('Umami requires a decision and remembers a separate replay preference', async ({ page }) => {
+  const loaded = []
+  await page.addInitScript(() => {
+    delete Navigator.prototype.serviceWorker
+    Object.defineProperty(navigator, 'doNotTrack', { value: '0' })
+    Object.defineProperty(navigator, 'globalPrivacyControl', { value: false })
+  })
+  // Intercept the production origin and all script traffic locally.
+  await page.route('https://**/*', route => {
+    const { hostname, pathname } = new URL(route.request().url())
+    if (hostname === 's.benitaniapp.com') {
+      loaded.push(pathname)
+      return route.fulfill({ contentType: 'application/javascript', body: '/* local test */' })
+    }
+    if (hostname !== 'kml-viewer.github.io') return route.abort()
+    return route.fulfill({ path: 'dist' + (pathname === '/' ? '/index.html' : pathname) })
+  })
+  await page.goto('https://kml-viewer.github.io/')
+  const card = page.locator('#consent-banner')
+  await expect(card).toBeVisible()
+  await card.locator('.privacy').click()
+  expect(await page.locator('#analytics').isChecked()).toBe(true)
+  expect(await page.locator('#replay').isChecked()).toBe(true)
+  expect(loaded).toEqual([])
+  await page.locator('#replay').uncheck()
+  await page.locator('#privacy-apply').click()
+  await expect(card).toBeHidden()
+  await page.waitForFunction(() => document.querySelector('script.umami'))
+  await page.reload()
+  await page.locator('footer .privacy').click()
+  expect(await page.locator('#replay').isChecked()).toBe(false)
+  expect(loaded).toContain('/script.js')
+  expect(loaded).not.toContain('/recorder.js')
+  await page.locator('#replay').check()
+  await page.locator('#privacy-apply').click()
+  await expect(page.locator('script.umami')).toHaveCount(2)
+  await page.reload()
+  expect(loaded).toContain('/recorder.js')
+  await page.evaluate(() => localStorage.removeItem('analytics'))
+  await page.reload()
+  await page.locator('#consent-reject').click()
+  await page.reload()
+  await expect(page.locator('script.umami')).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('analytics'))).toBe('deny')
+})

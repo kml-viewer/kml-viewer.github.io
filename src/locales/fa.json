@@ -1,5 +1,13 @@
 {
   "lang": "fa",
+  "addRow": "افزودن ردیف",
+  "importFile": "وارد کردن",
+  "overlays": "لایه‌های اضافی",
+  "acceptAll": "پذیرش همه",
+  "rejectAll": "رد همه",
+  "customize": "سفارشی‌سازی",
+  "usage": "آمار استفاده",
+  "replay": "ضبط نشست",
   "name": "فارسی",
   "title": "نمایشگر آنلاین KML",
   "summary": "فایل‌های GeoJSON، GPX، ZIP، KML و KMZ را در مرورگر روی نقشهٔ تعاملی باز و ویرایش کنید.",

@@ -1,5 +1,13 @@
 {
   "lang": "nb",
+  "addRow": "Legg til rad",
+  "importFile": "Importer",
+  "overlays": "Ekstra kartlag",
+  "acceptAll": "Godta alle",
+  "rejectAll": "Avvis alle",
+  "customize": "Tilpass",
+  "usage": "Bruksstatistikk",
+  "replay": "Øktopptak",
   "name": "Norsk bokmål",
   "title": "KML-viser på nett",
   "summary": "Åpne og rediger GeoJSON, GPX, ZIP, KML- og KMZ-filer på et interaktivt kart i nettleseren.",

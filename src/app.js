@@ -1,6 +1,7 @@
 import { readFile } from './lib/kml.js'
 import { banners, emailParts } from './sponsors.js'
 import { editPlacemark } from './editor/placemark.js'
+import { setupConsent } from './lib/consent.js'
 import { t } from './lib/i18n.js'
 import { setupSearch } from './map/search.js'
 import { setupGallery } from './map/gallery.js'
@@ -12,7 +13,6 @@ if (window.top !== window && new URLSearchParams(location.search).has('embed')) 
 }
 const picker = $('#picker')
 const provider = $('#provider')
-const preference = $('#preference')
 const search = $('#list-panel input')
 const results = $('#results')
 let viewer
@@ -272,41 +272,7 @@ const resetSearch = setupSearch(place => viewer.locate(place), () => {
   gallery.close()
 })
 
-const analytics = $('#analytics')
-function startMetrics() {
-  if (location.hostname !== 'kml-viewer.github.io' || navigator.doNotTrack === '1' ||
-      location.search || location.hash || window.top !== window || $('.umami')) return
-  for (const template of $('#metrics').content.querySelectorAll('script')) {
-    const script = document.createElement('script')
-    for (const { name, value } of template.attributes) script.setAttribute(name, value)
-    script.className = 'umami'
-    script.async = false
-    document.head.append(script)
-  }
-}
-if (localConsent()) startMetrics()
-
-for (const button of document.querySelectorAll('.privacy')) {
-  button.onclick = () => {
-    preference.value = provider.value
-    analytics.checked = localConsent()
-    $('#privacy').showModal()
-  }
-}
-function localConsent() {
-  try { return localStorage.getItem('analytics') === 'allow' } catch { return false }
-}
-$('#privacy-apply').onclick = () => {
-  if (!analytics.checked && $('.umami') && !canReplace()) return
-  if (provider.value !== preference.value) gallery.select(preference.value)
-  $('#privacy').close()
-  try { localStorage.setItem('analytics', analytics.checked ? 'allow' : 'deny') } catch { return }
-  if (analytics.checked) startMetrics()
-  else if ($('.umami')) {
-    setDirty(false)
-    location.reload()
-  }
-}
+setupConsent(gallery, canReplace, () => setDirty(false))
 
 for (const { image, url, name } of banners) {
   if (!/^https:\/\//i.test(url) || !/^[\w.-]+\.(png|jpe?g|webp)$/i.test(image)) continue

@@ -338,8 +338,34 @@ dialog [role=alert] { color: #c24735; }
 #places-results { max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; }
 #places-results button { display: block; width: 100%; padding: 11px 9px; text-align: start; border-radius: 6px; }
 #places-results button:hover, #places-results button[aria-selected=true] { background: var(--mint); }
-.consent { font-size: 14px; padding-block: 12px; }
-.consent input { accent-color: var(--accent); }
+#consent-banner {
+  position: fixed; z-index: 1010; bottom: max(16px, env(safe-area-inset-bottom)); inset-inline: 0;
+  margin-inline: auto; width: min(580px, 100% - 24px); max-height: 60vh; overflow: auto;
+  display: flex; gap: 16px; padding: 20px; border: 1px solid var(--border);
+  color: var(--ink); background: var(--page); box-shadow: 0 8px 36px #10232529; border-radius: 16px;
+}
+#consent-banner h2 { font-size: 18px; padding-inline-end: 32px; }
+#consent-banner p { font-size: 14px; margin: 6px 0 14px; color: var(--body); padding-inline-end: 16px; }
+#consent-close { position: absolute; top: 8px; inset-inline-end: 8px; }
+.consent-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.consent-actions button { font-size: 14px; min-height: 36px; height: auto; padding: 8px 12px; }
+.consent-actions .text-link { text-decoration: underline; text-underline-offset: 3px; color: var(--body); }
+.consent { font-size: 14px; margin: 16px 0 0; padding: 0; border: none; }
+.consent legend { font-weight: 700; }
+.consent label { display: flex; align-items: center; gap: 10px; padding: 12px; cursor: pointer; border-radius: 9px; border: 1px solid var(--border); margin-top: 7px; }
+.consent label:hover { background: var(--faint); }
+.consent input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; flex-shrink: 0; }
+.viewing #consent-banner { display: none; }
+@media (max-width: 600px) {
+  #consent-banner { padding: 14px; }
+  #consent-banner img { display: none; }
+  .consent-actions { gap: 6px; }
+  .consent-actions button { padding: 7px 9px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #consent-banner { animation: slide-in .24s ease-out; }
+  @keyframes slide-in { from { opacity: 0; transform: translateY(12px); } }
+}
 #gallery {
   position: absolute; top: 62px; inset-inline-end: 14px; z-index: 2; padding: 0 14px 14px;
   width: min(394px, 100% - 28px); max-height: calc(100% - 90px); overflow: auto; overscroll-behavior: contain;

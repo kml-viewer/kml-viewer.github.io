@@ -1,5 +1,13 @@
 {
   "lang": "fi",
+  "addRow": "Lisää rivi",
+  "importFile": "Tuo",
+  "overlays": "Lisätasot",
+  "acceptAll": "Hyväksy kaikki",
+  "rejectAll": "Hylkää kaikki",
+  "customize": "Mukauta",
+  "usage": "Käyttötilastot",
+  "replay": "Istunnon tallennus",
   "name": "Suomi",
   "title": "KML-katselu verkossa",
   "summary": "Avaa ja muokkaa GeoJSON, GPX, ZIP, KML- ja KMZ-tiedostoja selaimen vuorovaikutteisella kartalla.",

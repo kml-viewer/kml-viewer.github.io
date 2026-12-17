@@ -1,5 +1,13 @@
 {
   "lang": "he",
+  "addRow": "הוספת שורה",
+  "importFile": "ייבוא",
+  "overlays": "שכבות נוספות",
+  "acceptAll": "אישור הכול",
+  "rejectAll": "דחיית הכול",
+  "customize": "התאמה אישית",
+  "usage": "נתוני שימוש",
+  "replay": "הקלטת ביקור",
   "name": "עברית",
   "title": "מציג KML מקוון",
   "summary": "פתיחה ועריכה של קובצי GeoJSON, GPX, ZIP, KML ו־KMZ במפה אינטראקטיבית בדפדפן.",

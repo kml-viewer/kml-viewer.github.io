@@ -1,5 +1,13 @@
 {
   "lang": "ko",
+  "addRow": "행 추가",
+  "importFile": "가져오기",
+  "overlays": "오버레이",
+  "acceptAll": "모두 허용",
+  "rejectAll": "모두 거부",
+  "customize": "맞춤 설정",
+  "usage": "사용 통계",
+  "replay": "세션 녹화",
   "name": "한국어",
   "title": "온라인 KML 뷰어",
   "summary": "브라우저의 대화형 지도에서 GeoJSON, GPX, ZIP, KML 및 KMZ 파일을 열고 편집하세요.",

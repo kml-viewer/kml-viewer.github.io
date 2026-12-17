@@ -1,5 +1,13 @@
 {
   "lang": "nl",
+  "addRow": "Rij toevoegen",
+  "importFile": "Importeren",
+  "overlays": "Extra kaartlagen",
+  "acceptAll": "Alles accepteren",
+  "rejectAll": "Alles weigeren",
+  "customize": "Aanpassen",
+  "usage": "Gebruiksstatistieken",
+  "replay": "Sessieopname",
   "name": "Nederlands",
   "title": "Online KML-viewer",
   "summary": "Open en bewerk GeoJSON, GPX, ZIP, KML- en KMZ-bestanden op een interactieve kaart in je browser.",

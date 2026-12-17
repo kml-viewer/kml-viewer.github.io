@@ -1,5 +1,13 @@
 {
   "lang": "de",
+  "addRow": "Zeile hinzufügen",
+  "importFile": "Importieren",
+  "overlays": "Zusatzebenen",
+  "acceptAll": "Alle akzeptieren",
+  "rejectAll": "Alle ablehnen",
+  "customize": "Anpassen",
+  "usage": "Nutzungsstatistik",
+  "replay": "Sitzungsaufzeichnung",
   "name": "Deutsch",
   "title": "KML-Viewer online",
   "summary": "Öffnen und bearbeiten Sie GeoJSON, GPX, ZIP, KML- und KMZ-Dateien im Browser auf einer interaktiven Karte.",

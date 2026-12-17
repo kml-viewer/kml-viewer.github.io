@@ -1,5 +1,13 @@
 {
   "lang": "ro",
+  "addRow": "Adaugă rând",
+  "importFile": "Importă",
+  "overlays": "Straturi suplimentare",
+  "acceptAll": "Acceptă tot",
+  "rejectAll": "Respinge tot",
+  "customize": "Personalizează",
+  "usage": "Statistici de utilizare",
+  "replay": "Înregistrarea sesiunii",
   "name": "Română",
   "title": "Vizualizator KML online",
   "summary": "Deschide și editează fișiere GeoJSON, GPX, ZIP, KML și KMZ pe o hartă interactivă în browser.",

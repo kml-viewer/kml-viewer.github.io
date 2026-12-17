@@ -1,5 +1,13 @@
 {
   "lang": "ja",
+  "addRow": "行を追加",
+  "importFile": "インポート",
+  "overlays": "オーバーレイ",
+  "acceptAll": "すべて許可",
+  "rejectAll": "すべて拒否",
+  "customize": "カスタマイズ",
+  "usage": "利用状況の分析",
+  "replay": "セッションの記録",
   "name": "日本語",
   "title": "オンライン KML ビューア",
   "summary": "ブラウザーのインタラクティブな地図で GeoJSON・GPX・ZIP・KML・KMZ ファイルを開いて編集できます。",

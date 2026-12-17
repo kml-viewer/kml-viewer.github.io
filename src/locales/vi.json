@@ -1,5 +1,13 @@
 {
   "lang": "vi",
+  "addRow": "Thêm hàng",
+  "importFile": "Nhập",
+  "overlays": "Lớp phủ",
+  "acceptAll": "Chấp nhận tất cả",
+  "rejectAll": "Từ chối tất cả",
+  "customize": "Tùy chỉnh",
+  "usage": "Thống kê sử dụng",
+  "replay": "Ghi lại phiên",
   "name": "Tiếng Việt",
   "title": "Trình xem KML trực tuyến",
   "summary": "Mở và chỉnh sửa tệp GeoJSON, GPX, ZIP, KML và KMZ trên bản đồ tương tác trong trình duyệt.",

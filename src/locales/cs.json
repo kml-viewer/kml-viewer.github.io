@@ -1,5 +1,13 @@
 {
   "lang": "cs",
+  "addRow": "Přidat řádek",
+  "importFile": "Importovat",
+  "overlays": "Překryvné vrstvy",
+  "acceptAll": "Přijmout vše",
+  "rejectAll": "Odmítnout vše",
+  "customize": "Přizpůsobit",
+  "usage": "Statistiky používání",
+  "replay": "Záznam relace",
   "name": "Čeština",
   "title": "Prohlížeč KML online",
   "summary": "Otevírejte a upravujte soubory GeoJSON, GPX, ZIP, KML a KMZ na interaktivní mapě v prohlížeči.",

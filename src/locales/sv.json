@@ -1,5 +1,13 @@
 {
   "lang": "sv",
+  "addRow": "Lägg till rad",
+  "importFile": "Importera",
+  "overlays": "Extra kartlager",
+  "acceptAll": "Godkänn alla",
+  "rejectAll": "Avvisa alla",
+  "customize": "Anpassa",
+  "usage": "Användningsstatistik",
+  "replay": "Sessionsinspelning",
   "name": "Svenska",
   "title": "KML-visare online",
   "summary": "Öppna och redigera GeoJSON, GPX, ZIP, KML- och KMZ-filer på en interaktiv karta i webbläsaren.",

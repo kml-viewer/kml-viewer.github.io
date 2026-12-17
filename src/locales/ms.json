@@ -1,5 +1,13 @@
 {
   "lang": "ms",
+  "addRow": "Tambah baris",
+  "importFile": "Import",
+  "overlays": "Lapisan tambahan",
+  "acceptAll": "Terima semua",
+  "rejectAll": "Tolak semua",
+  "customize": "Sesuaikan",
+  "usage": "Statistik penggunaan",
+  "replay": "Rakaman sesi",
   "name": "Bahasa Melayu",
   "title": "Pemapar KML dalam talian",
   "summary": "Buka dan sunting fail GeoJSON, GPX, ZIP, KML dan KMZ pada peta interaktif dalam pelayar.",

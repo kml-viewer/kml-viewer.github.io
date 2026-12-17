@@ -1,5 +1,13 @@
 {
   "lang": "fr",
+  "addRow": "Ajouter une ligne",
+  "importFile": "Importer",
+  "overlays": "Calques superposés",
+  "acceptAll": "Tout accepter",
+  "rejectAll": "Tout refuser",
+  "customize": "Personnaliser",
+  "usage": "Statistiques d’utilisation",
+  "replay": "Enregistrement de session",
   "name": "Français",
   "title": "Visionneuse KML en ligne",
   "summary": "Ouvrez et modifiez des fichiers GeoJSON, GPX, ZIP, KML et KMZ sur une carte interactive dans votre navigateur.",

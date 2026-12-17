@@ -1,5 +1,13 @@
 {
   "lang": "pl",
+  "addRow": "Dodaj wiersz",
+  "importFile": "Importuj",
+  "overlays": "Nakładki",
+  "acceptAll": "Akceptuj wszystkie",
+  "rejectAll": "Odrzuć wszystkie",
+  "customize": "Dostosuj",
+  "usage": "Statystyki użycia",
+  "replay": "Nagrywanie sesji",
   "name": "Polski",
   "title": "Przeglądarka KML online",
   "summary": "Otwieraj i edytuj pliki GeoJSON, GPX, ZIP, KML i KMZ na interaktywnej mapie w przeglądarce.",
