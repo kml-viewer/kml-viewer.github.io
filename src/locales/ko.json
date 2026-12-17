@@ -54,5 +54,9 @@
   "description": "설명",
   "coordinates": "좌표",
   "advertise": "광고 신청",
-  "zipError": "파일을 열 수 없습니다. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "파일을 열 수 없습니다. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "내 파일이 서버에 업로드되나요?",
+  "urlQuestion": "URL로 파일을 열려면 어떻게 하나요?",
+  "shapeQuestion": "Shapefile을 열려면 어떻게 하나요?",
+  "shapeAnswer": ".shp 파일과 관련 .dbf, .prj, .cpg 파일을 같은 폴더에 넣어 ZIP으로 압축한 다음 ZIP 파일을 여세요."
 }

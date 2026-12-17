@@ -54,5 +54,9 @@
   "description": "Penerangan",
   "coordinates": "Koordinat",
   "advertise": "Iklankan di sini",
-  "zipError": "Fail tidak dapat dibuka. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Fail tidak dapat dibuka. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Adakah fail saya dimuat naik ke pelayan?",
+  "urlQuestion": "Bagaimanakah cara membuka fail daripada URL?",
+  "shapeQuestion": "Bagaimanakah cara membuka Shapefile?",
+  "shapeAnswer": "Letakkan fail .shp dan fail .dbf, .prj serta .cpg yang berkaitan dalam folder yang sama dalam arkib ZIP, kemudian buka arkib itu."
 }

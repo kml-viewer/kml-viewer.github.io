@@ -54,5 +54,9 @@
   "description": "توضیحات",
   "coordinates": "مختصات",
   "advertise": "ثبت تبلیغ",
-  "zipError": "فایل باز نشد. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "فایل باز نشد. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "آیا فایل من روی سرور بارگذاری می‌شود؟",
+  "urlQuestion": "چگونه فایل را از طریق نشانی اینترنتی باز کنم؟",
+  "shapeQuestion": "چگونه یک Shapefile را باز کنم؟",
+  "shapeAnswer": "فایل ‎.shp و فایل‌های مرتبط ‎.dbf، ‎.prj و ‎.cpg را در یک پوشه در بایگانی ZIP قرار دهید و سپس بایگانی را باز کنید."
 }

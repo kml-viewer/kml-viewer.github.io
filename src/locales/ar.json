@@ -54,5 +54,9 @@
   "description": "الوصف",
   "coordinates": "الإحداثيات",
   "advertise": "أعلن هنا",
-  "zipError": "تعذر فتح الملف. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "تعذر فتح الملف. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "هل يُرفع ملفي إلى خادم؟",
+  "urlQuestion": "كيف أفتح ملفًا من رابط؟",
+  "shapeQuestion": "كيف أفتح ملف Shapefile؟",
+  "shapeAnswer": "ضع ملف ‎.shp والملفات المرتبطة به ‎.dbf و‎.prj و‎.cpg في المجلد نفسه داخل أرشيف ZIP ثم افتح الأرشيف."
 }

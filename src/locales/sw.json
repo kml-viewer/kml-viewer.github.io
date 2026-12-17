@@ -54,5 +54,9 @@
   "description": "Maelezo",
   "coordinates": "Viwianishi",
   "advertise": "Weka tangazo",
-  "zipError": "Faili haikufunguka. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Faili haikufunguka. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Je, faili yangu inapakiwa kwenye seva?",
+  "urlQuestion": "Ninawezaje kufungua faili kutoka kwa URL?",
+  "shapeQuestion": "Ninawezaje kufungua Shapefile?",
+  "shapeAnswer": "Weka faili ya .shp pamoja na faili zake za .dbf, .prj na .cpg katika folda moja ndani ya ZIP, kisha ufungue ZIP."
 }

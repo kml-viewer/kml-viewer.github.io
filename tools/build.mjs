@@ -1,14 +1,13 @@
 import { build } from 'esbuild'
 import { cp, copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+import { escape, json, metadata } from './seo.mjs'
 import { layers } from '../src/map/layers.js'
 
 const origin = 'https://kml-viewer.github.io/'
 const dev = process.argv.includes('--dev')
 const source = name => readFile('src/' + name, 'utf8')
 const emit = (path, body) => writeFile('dist/' + path, body)
-const json = value => JSON.stringify(value).replaceAll('<', '\\u003c')
-const escape = str => str.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
 const render = (template, fields) => template.replace(/{{(\w+)}}/g, (_, key) => {
   if (typeof fields[key] !== 'string') throw Error('Unknown field ' + key)
   return fields[key]
@@ -72,12 +71,6 @@ await emit('sitemap.xml', render(await source('sitemap.xml'), { entries }))
 
 for (const { data, canonical, path, dir, og } of locales) {
   const fields = Object.fromEntries(Object.entries(data).map(([k, value]) => [k, escape(value)]))
-  const structured = json({
-    '@context': 'https://schema.org', '@type': 'WebApplication',
-    name: data.title, url: canonical, inLanguage: data.lang, description: data.summary,
-    applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  })
   const options = locales.map(l => '<option lang="' + l.data.lang + '" value="' + l.path + '"' +
     (l.path === path ? ' selected' : '') + '>' + escape(l.data.name) + '</option>').join('')
   const ogLocales = locales.map(l => '<meta property="og:locale' + (og === l.og ? '' : ':alternate') +
@@ -85,7 +78,8 @@ for (const { data, canonical, path, dir, og } of locales) {
   const names = new Intl.DisplayNames([data.lang], { type: 'region' })
   const world = names.of('001').replace(/^./u, letter => letter.toLocaleUpperCase(data.lang))
   const regions = { '001': world, TR: data.lang === 'tr' ? 'Türkiye' : names.of('TR') }
-  const page = { ...fields, dir, origin, path, canonical, tileHosts, structured, options, ogLocales,
+  const page = { ...fields, dir, origin, path, canonical, tileHosts, options, ogLocales,
+    ...metadata(data, canonical, origin),
     alternates, ampAlternates, messages: json({ ...data, regions }) }
   const prefix = path.slice(1)
   await mkdir('dist/' + prefix + 'amp', { recursive: true })

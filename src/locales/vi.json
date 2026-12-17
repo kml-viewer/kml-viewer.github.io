@@ -54,5 +54,9 @@
   "description": "Mô tả",
   "coordinates": "Tọa độ",
   "advertise": "Đăng quảng cáo",
-  "zipError": "Không thể mở tệp. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Không thể mở tệp. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Tệp của tôi có được tải lên máy chủ không?",
+  "urlQuestion": "Làm thế nào để mở tệp từ URL?",
+  "shapeQuestion": "Làm thế nào để mở Shapefile?",
+  "shapeAnswer": "Đặt tệp .shp cùng các tệp .dbf, .prj và .cpg liên quan vào cùng một thư mục trong tệp ZIP rồi mở tệp ZIP."
 }

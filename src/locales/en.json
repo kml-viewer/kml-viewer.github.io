@@ -54,5 +54,9 @@
   "description": "Description",
   "coordinates": "Coordinates",
   "advertise": "Advertise here",
-  "zipError": "Damaged ZIP or missing map file. Include a Shapefile, KML, KMZ, GeoJSON or GPX file."
+  "zipError": "Damaged ZIP or missing map file. Include a Shapefile, KML, KMZ, GeoJSON or GPX file.",
+  "privacyQuestion": "Is my file uploaded?",
+  "urlQuestion": "How do I open a file from a URL?",
+  "shapeQuestion": "How do I open a Shapefile?",
+  "shapeAnswer": "Put the .shp file and any matching .dbf, .prj and .cpg files in the same folder in a ZIP archive, then open the ZIP."
 }

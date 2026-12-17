@@ -54,5 +54,9 @@
   "description": "Kuvaus",
   "coordinates": "Koordinaatit",
   "advertise": "Mainosta täällä",
-  "zipError": "Tiedostoa ei voitu avata. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Tiedostoa ei voitu avata. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Lähetetäänkö tiedostoni palvelimelle?",
+  "urlQuestion": "Miten avaan tiedoston URL-osoitteesta?",
+  "shapeQuestion": "Miten avaan Shapefile-tiedoston?",
+  "shapeAnswer": "Lisää .shp-tiedosto ja siihen liittyvät .dbf-, .prj- ja .cpg-tiedostot ZIP-arkistoon samaan kansioon ja avaa arkisto."
 }

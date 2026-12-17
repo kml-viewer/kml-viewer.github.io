@@ -54,5 +54,9 @@
   "description": "Descriere",
   "coordinates": "Coordonate",
   "advertise": "Publică un anunț",
-  "zipError": "Fișierul nu poate fi deschis. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Fișierul nu poate fi deschis. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Fișierul meu este încărcat pe un server?",
+  "urlQuestion": "Cum deschid un fișier de la o adresă URL?",
+  "shapeQuestion": "Cum deschid un fișier Shapefile?",
+  "shapeAnswer": "Pune fișierul .shp și fișierele .dbf, .prj și .cpg asociate în același dosar dintr-o arhivă ZIP, apoi deschide arhiva."
 }

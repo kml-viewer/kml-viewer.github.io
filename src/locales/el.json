@@ -54,5 +54,9 @@
   "description": "Περιγραφή",
   "coordinates": "Συντεταγμένες",
   "advertise": "Διαφημιστείτε εδώ",
-  "zipError": "Αδυναμία ανοίγματος αρχείου. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Αδυναμία ανοίγματος αρχείου. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Μεταφορτώνεται το αρχείο μου σε διακομιστή;",
+  "urlQuestion": "Πώς ανοίγω αρχείο από URL;",
+  "shapeQuestion": "Πώς ανοίγω ένα Shapefile;",
+  "shapeAnswer": "Τοποθετήστε το αρχείο .shp και τα αντίστοιχα αρχεία .dbf, .prj και .cpg στον ίδιο φάκελο ενός αρχείου ZIP και ανοίξτε το ZIP."
 }

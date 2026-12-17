@@ -54,5 +54,9 @@
   "description": "说明",
   "coordinates": "坐标",
   "advertise": "投放广告",
-  "zipError": "无法打开文件。 (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "无法打开文件。 (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "我的文件会上传到服务器吗？",
+  "urlQuestion": "如何通过网址打开文件？",
+  "shapeQuestion": "如何打开 Shapefile？",
+  "shapeAnswer": "将 .shp 文件及对应的 .dbf、.prj 和 .cpg 文件放在同一文件夹中，压缩成 ZIP 后打开该压缩包。"
 }

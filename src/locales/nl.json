@@ -54,5 +54,9 @@
   "description": "Beschrijving",
   "coordinates": "Coördinaten",
   "advertise": "Hier adverteren",
-  "zipError": "Bestand openen mislukt. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Bestand openen mislukt. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Wordt mijn bestand geüpload?",
+  "urlQuestion": "Hoe open ik een bestand via een URL?",
+  "shapeQuestion": "Hoe open ik een Shapefile?",
+  "shapeAnswer": "Plaats het .shp-bestand en de bijbehorende .dbf-, .prj- en .cpg-bestanden in dezelfde map in een ZIP-bestand en open het ZIP-bestand."
 }

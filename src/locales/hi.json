@@ -54,5 +54,9 @@
   "description": "विवरण",
   "coordinates": "निर्देशांक",
   "advertise": "विज्ञापन दें",
-  "zipError": "फ़ाइल नहीं खुल सकी। (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "फ़ाइल नहीं खुल सकी। (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "क्या मेरी फ़ाइल सर्वर पर अपलोड होती है?",
+  "urlQuestion": "मैं URL से फ़ाइल कैसे खोलूँ?",
+  "shapeQuestion": "मैं Shapefile कैसे खोलूँ?",
+  "shapeAnswer": ".shp फ़ाइल और उससे जुड़ी .dbf, .prj और .cpg फ़ाइलों को ZIP के एक ही फ़ोल्डर में रखें और फिर ZIP खोलें।"
 }

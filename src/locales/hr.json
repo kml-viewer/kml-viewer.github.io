@@ -54,5 +54,9 @@
   "description": "Opis",
   "coordinates": "Koordinate",
   "advertise": "Oglašavanje",
-  "zipError": "Datoteku nije moguće otvoriti. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Datoteku nije moguće otvoriti. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Šalje li se moja datoteka na poslužitelj?",
+  "urlQuestion": "Kako otvoriti datoteku putem URL-a?",
+  "shapeQuestion": "Kako otvoriti Shapefile?",
+  "shapeAnswer": "Stavite datoteku .shp i pripadajuće datoteke .dbf, .prj i .cpg u istu mapu ZIP arhive, zatim otvorite arhivu."
 }

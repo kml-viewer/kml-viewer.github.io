@@ -54,5 +54,9 @@
   "description": "Açıklama",
   "coordinates": "Koordinatlar",
   "advertise": "Reklam ver",
-  "zipError": "ZIP bozuk veya harita dosyası bulunamadı. Shapefile, KML, KMZ, GeoJSON veya GPX ekleyin."
+  "zipError": "ZIP bozuk veya harita dosyası bulunamadı. Shapefile, KML, KMZ, GeoJSON veya GPX ekleyin.",
+  "privacyQuestion": "Dosyam bir sunucuya yükleniyor mu?",
+  "urlQuestion": "Bir dosyayı URL ile nasıl açarım?",
+  "shapeQuestion": "Shapefile dosyasını nasıl açarım?",
+  "shapeAnswer": ".shp dosyasını ve varsa aynı adlı .dbf, .prj ve .cpg dosyalarını aynı klasörde ZIP olarak sıkıştırıp bu arşivi açın."
 }

@@ -54,5 +54,9 @@
   "description": "Описание",
   "coordinates": "Координати",
   "advertise": "Рекламирайте тук",
-  "zipError": "Файлът не може да се отвори. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Файлът не може да се отвори. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Моят файл качва ли се на сървър?",
+  "urlQuestion": "Как да отворя файл от URL адрес?",
+  "shapeQuestion": "Как да отворя Shapefile?",
+  "shapeAnswer": "Поставете файла .shp и свързаните файлове .dbf, .prj и .cpg в една папка в ZIP архив и отворете архива."
 }

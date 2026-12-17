@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: {{tileHosts}}; script-src 'self' https://s.benitaniapp.com; connect-src 'self' https:">
-  <title>{{title}} – KML &amp; KMZ</title>
+  <title>{{title}} – KMZ, GeoJSON, GPX, Shapefile</title>
   <meta name="description" content="{{summary}}">
   <link rel="canonical" href="{{canonical}}">
   <link rel="amphtml" href="{{canonical}}amp/">
@@ -28,7 +28,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{title}}">
   <meta name="twitter:description" content="{{summary}}">
-  <script type="application/ld+json">{{structured}}</script>
+  <meta name="twitter:image" content="{{origin}}og.png">
+  <meta name="twitter:image:alt" content="{{title}}">
+  <script type="application/ld+json" id="app-schema">{{structured}}</script>
+  <script type="application/ld+json" id="faq-schema">{{structuredFaq}}</script>
   <script type="application/json" id="messages">{{messages}}</script>
   <link rel="preload" href="/vendor/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/vendor/leaflet.css">
@@ -88,10 +91,7 @@
         </section>
         <section id="faq">
           <h2>{{faq}}</h2>
-          <details><summary>{{what}}</summary><p>{{about}}</p></details>
-          <details><summary>{{privacy}}</summary><p>{{local}}. {{privacyText}}</p></details>
-          <details><summary>{{offline}}</summary><p>{{offlineText}}</p></details>
-          <details><summary>{{url}}</summary><p>{{urlError}}</p></details>
+          {{faqItems}}
         </section>
       </div>
       <section id="viewer" class="rr-block" hidden aria-label="{{title}}">
@@ -170,7 +170,7 @@
   <dialog class="rr-block" id="privacy" aria-labelledby="privacy-title">
     <button class="icon dismiss" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
     <h2 id="privacy-title">{{privacy}}</h2>
-    <p>{{local}}. {{privacyText}}</p>
+    <p>{{privacyAnswer}}</p>
     <label>{{provider}}<select id="preference"></select></label>
     <label class="consent"><input type="checkbox" id="analytics"> {{consent}}</label>
     <button class="btn primary" id="privacy-apply">{{save}}</button>

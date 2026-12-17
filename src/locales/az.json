@@ -54,5 +54,9 @@
   "description": "Təsvir",
   "coordinates": "Koordinatlar",
   "advertise": "Reklam ver",
-  "zipError": "Faylı açmaq olmadı. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Faylı açmaq olmadı. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Faylım serverə yüklənir?",
+  "urlQuestion": "Faylı URL ilə necə aça bilərəm?",
+  "shapeQuestion": "Shapefile faylını necə açım?",
+  "shapeAnswer": ".shp faylını və varsa eyni adlı .dbf, .prj və .cpg fayllarını ZIP arxivində eyni qovluğa yerləşdirin və arxivi açın."
 }

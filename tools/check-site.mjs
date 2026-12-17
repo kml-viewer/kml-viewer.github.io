@@ -23,11 +23,37 @@ for (const [lang, url] of variants) {
   assert.equal(manifest.file_handlers[0].action, '/' + dir)
   assert.ok(html.includes('<link rel="amphtml" href="' + url + 'amp/">'))
   assert.ok(html.includes('name="google-site-verification"'))
+  const source = JSON.parse(await readFile('src/locales/' + lang + '.json', 'utf8'))
+  const escaped = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+  assert.ok(html.includes('name="twitter:image" content="' + origin + 'og.png"'))
   for (const page of [html, amp]) {
     assert.ok(page.includes('lang="' + lang + '"'))
     assert.ok(page.includes('<link rel="canonical" href="' + url + '">'))
     assert.doesNotMatch(page, /{{\w+}}|�|â€/)
-    const structured = JSON.parse(page.match(/<script type="application\/ld\+json">([^<]+)</)[1])
+    const schemas = [...page.matchAll(/<script type="application\/ld\+json"[^>]*>([^<]+)<\/script>/g)]
+      .map(match => JSON.parse(match[1]))
+    assert.equal(schemas.length, 2)
+    const structured = schemas.find(item => item['@type'] === 'WebApplication')
+    const faq = schemas.find(item => item['@type'] === 'FAQPage')
+    assert.equal(structured.isAccessibleForFree, true)
+    assert.equal(structured.publisher.url, origin)
+    assert.equal(structured.browserRequirements, 'JavaScript')
+    assert.ok(structured.featureList.includes(source.place))
+    assert.equal(faq.inLanguage, lang)
+    assert.equal(faq.url, url + '#faq')
+    assert.equal(faq.about['@id'], structured['@id'])
+    assert.deepEqual(faq.mainEntity.map(q => q.name), [
+      source.what, source.shapeQuestion, source.privacyQuestion, source.offline, source.urlQuestion,
+    ])
+    const tag = page === amp ? 'h3' : 'summary'
+    const section = page.split('<section id="faq">')[1].split('</section>')[0]
+    for (const question of faq.mainEntity) {
+      assert.equal(question['@type'], 'Question')
+      assert.equal(question.acceptedAnswer['@type'], 'Answer')
+      const text = question.acceptedAnswer.text
+      assert.ok(text.trim())
+      assert.ok(section.includes('<' + tag + '>' + escaped(question.name) + '</' + tag + '><p>' + escaped(text) + '</p>'), lang)
+    }
     assert.equal(structured.url, url)
     assert.equal(structured.inLanguage, lang)
     assert.equal(structured.name, manifest.name)
@@ -42,4 +68,4 @@ for (const [lang, url] of variants) {
   }
 }
 assert.equal(titles.size, languages.length)
-console.log('Checked reciprocal SEO links, manifests and static content for ' + languages.length + ' languages.')
+console.log('Checked FAQ and application schemas, reciprocal SEO links, manifests and static content for ' + languages.length + ' languages.')

@@ -33,4 +33,4 @@ To check the published sitemap, after deploying the multilingual build, set `CHE
 
 The browser matrix is generated from the installed Playwright manifests and the distributions in [run.mjs](../tests/runners/run.mjs). Update the root dependency and matching Microsoft image together. Keep old versions in the separate lockfile with lifecycle scripts disabled. For a local historical run use the matching browser image and Node 22 as in [the workflow](../.github/workflows/test.yml).
 
-Run `pnpm check:site` after a build to check every translation and reciprocal search link. `pnpm validate:amp` checks all AMP documents with the AMP Project validator. It downloads the published validator unless `AMP_VALIDATOR` points to a local copy of `validator_wasm.js`.
+Run `pnpm check:site` after a build to check every translation, reciprocal search link and JSON-LD object. Each localized FAQ must match the text in the ordinary and AMP documents. `pnpm validate:amp` checks all AMP documents with the AMP Project validator. It downloads the published validator unless `AMP_VALIDATOR` points to a local copy of `validator_wasm.js`.

@@ -54,5 +54,9 @@
   "description": "Popis",
   "coordinates": "Souřadnice",
   "advertise": "Inzerovat",
-  "zipError": "Soubor nelze otevřít. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Soubor nelze otevřít. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Odesílá se můj soubor na server?",
+  "urlQuestion": "Jak otevřu soubor z adresy URL?",
+  "shapeQuestion": "Jak otevřu soubor Shapefile?",
+  "shapeAnswer": "Uložte soubor .shp a související soubory .dbf, .prj a .cpg do stejné složky v archivu ZIP a otevřete archiv."
 }

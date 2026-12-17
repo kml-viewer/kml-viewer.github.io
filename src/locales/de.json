@@ -54,5 +54,9 @@
   "description": "Beschreibung",
   "coordinates": "Koordinaten",
   "advertise": "Hier werben",
-  "zipError": "Datei kann nicht geöffnet werden. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Datei kann nicht geöffnet werden. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Wird meine Datei hochgeladen?",
+  "urlQuestion": "Wie öffne ich eine Datei über eine URL?",
+  "shapeQuestion": "Wie öffne ich ein Shapefile?",
+  "shapeAnswer": "Legen Sie die .shp-Datei und die zugehörigen .dbf-, .prj- und .cpg-Dateien im selben Ordner eines ZIP-Archivs ab und öffnen Sie das Archiv."
 }

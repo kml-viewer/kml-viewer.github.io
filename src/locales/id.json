@@ -54,5 +54,9 @@
   "description": "Deskripsi",
   "coordinates": "Koordinat",
   "advertise": "Pasang iklan",
-  "zipError": "Berkas tidak dapat dibuka. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "Berkas tidak dapat dibuka. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Apakah berkas saya diunggah ke server?",
+  "urlQuestion": "Bagaimana cara membuka berkas dari URL?",
+  "shapeQuestion": "Bagaimana cara membuka Shapefile?",
+  "shapeAnswer": "Masukkan berkas .shp dan berkas .dbf, .prj serta .cpg yang terkait ke folder yang sama dalam arsip ZIP, lalu buka arsipnya."
 }

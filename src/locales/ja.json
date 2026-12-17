@@ -54,5 +54,9 @@
   "description": "説明",
   "coordinates": "座標",
   "advertise": "広告のお問い合わせ",
-  "zipError": "ファイルを開けません。 (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "ファイルを開けません。 (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "ファイルはサーバーにアップロードされますか？",
+  "urlQuestion": "URL からファイルを開くには？",
+  "shapeQuestion": "シェープファイルを開くには？",
+  "shapeAnswer": ".shp ファイルと関連する .dbf、.prj、.cpg ファイルを同じフォルダーに入れ、ZIP に圧縮してから開きます。"
 }

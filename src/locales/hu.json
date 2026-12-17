@@ -54,5 +54,9 @@
   "description": "Leírás",
   "coordinates": "Koordináták",
   "advertise": "Hirdetés",
-  "zipError": "A fájl nem nyitható meg. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)"
+  "zipError": "A fájl nem nyitható meg. (ZIP · Shapefile, KML, KMZ, GeoJSON, GPX)",
+  "privacyQuestion": "Feltöltődik a fájlom egy szerverre?",
+  "urlQuestion": "Hogyan nyithatok meg fájlt URL-címről?",
+  "shapeQuestion": "Hogyan nyithatok meg Shapefile fájlt?",
+  "shapeAnswer": "Helyezze a .shp fájlt és a hozzá tartozó .dbf, .prj és .cpg fájlokat egy ZIP-archívum azonos mappájába, majd nyissa meg az archívumot."
 }
