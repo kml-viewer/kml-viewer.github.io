@@ -14,8 +14,8 @@ function loadAsset(path) {
     const element = document.createElement(css ? 'link' : 'script')
     if (css) {
       element.rel = 'stylesheet'
-      element.href = path
-    } else element.src = path
+      element.href = path + ASSET_QUERY
+    } else element.src = path + ASSET_QUERY
     element.onload = resolve
     element.onerror = () => reject(Error(t.error))
     if (path === '/vendor/leaflet.css') document.querySelector('link[rel="stylesheet"]').before(element)

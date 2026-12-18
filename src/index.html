@@ -35,10 +35,10 @@
   <script type="application/json" id="messages">{{messages}}</script>
   <link rel="preload" href="/vendor/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/map.svg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="/src/styles.css">
-  <link rel="modulepreload" href="/src/map/layers.js">
-  <link rel="modulepreload" href="/src/map/catalogue.js">
-  <script type="module" src="/src/app.js"></script>
+  <link rel="stylesheet" href="/src/styles.css{{assetQuery}}">
+  <link rel="modulepreload" href="/src/map/layers.js{{assetQuery}}">
+  <link rel="modulepreload" href="/src/map/catalogue.js{{assetQuery}}">
+  <script type="module" src="/src/app.js{{assetQuery}}"></script>
 </head>
 <body>
   <header>

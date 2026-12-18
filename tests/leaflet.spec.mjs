@@ -14,7 +14,7 @@ if (process.env.KML_RUNNER) {
       await page.addInitScript(() => { delete Navigator.prototype.serviceWorker })
       for (const file of ['leaflet.js', 'leaflet.css']) {
         const path = require.resolve(alias + '/dist/' + file)
-        await page.route('**/vendor/' + file, route => route.fulfill({ path }))
+        await page.route('**/vendor/' + file + '?v=*', route => route.fulfill({ path }))
       }
       await page.route('https://**/*', route => route.fulfill({
         contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',

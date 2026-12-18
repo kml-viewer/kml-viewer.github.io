@@ -1,12 +1,16 @@
 import { build } from 'esbuild'
 import { cp, copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+import { resolve, sep } from 'node:path'
 import { escape, json, metadata } from './seo.mjs'
 import { layers, layerPreview } from '../src/map/layers.js'
 
 const origin = 'https://kml-viewer.github.io/'
 const dev = process.argv.includes('--dev')
 const destination = dev ? '.cache/dev' : 'dist'
+// Hash the assembled site with a fixed query placeholder, then stamp it once.
+// This keeps every import in the same release, including circular imports.
+const assetQuery = '?v=__KML_BUILD__'
 const source = name => readFile('src/' + name, 'utf8')
 const emit = (path, body) => writeFile(destination + '/' + path, body)
 const render = (template, fields) => template.replace(/{{(\w+)}}/g, (_, key) => {
@@ -88,7 +92,7 @@ for (const { data, canonical, path, dir, og } of locales) {
   for (const { country } of Object.values(layers)) {
     if (country) regions[country] = country === 'TR' && data.lang === 'tr' ? 'Türkiye' : names.of(country)
   }
-  const page = { ...fields, dir, origin, path, canonical, tileHosts, options, ogLocales,
+  const page = { ...fields, dir, origin, path, canonical, tileHosts, options, ogLocales, assetQuery,
     ...metadata(data, canonical, origin),
     alternates, ampAlternates, messages: json({ ...data, regions }) }
   const prefix = path.slice(1)
@@ -106,16 +110,26 @@ const options = {
 }
 const modules = (await readdir('src', { recursive: true })).map(f => f.replaceAll('\\', '/'))
   .filter(f => /\.(js|css)$/.test(f) && f !== 'sw.js').sort()
-const bundles = ['map/geo.js', 'map/projection.js', 'lib/convert.js', 'lib/shapes.js']
-for (const bundle of [false, true]) {
-  const entryPoints = modules.filter(f => bundles.includes(f) === bundle).map(f => 'src/' + f)
-  const output = await build({ ...options, entryPoints, outbase: 'src', outdir: destination + '/src', format: 'esm', bundle, metafile: bundle })
-  if (bundle) await copyLicenses(output.metafile.inputs)
-}
+const entriesFor = extension => modules.filter(f => f.endsWith(extension)).map(f => 'src/' + f)
+const sourceRoot = resolve('src') + sep
+const output = await build({
+  ...options, entryPoints: entriesFor('.js'), outbase: 'src', outdir: destination + '/src',
+  format: 'esm', bundle: true, metafile: true, define: { ASSET_QUERY: json(assetQuery) },
+  plugins: [{
+    name: 'version-local-imports',
+    setup(builder) {
+      // Preserve local modules as separate URLs. Only bundle package dependencies.
+      builder.onResolve({ filter: /^(\.\.?\/|\/(src|vendor)\/).*\.js$/ }, ({ path, importer }) => {
+        if (importer.startsWith(sourceRoot)) return { path: path + assetQuery, external: true }
+      })
+    },
+  }],
+})
+await copyLicenses(output.metafile.inputs)
 // Preserve existing public module URLs for bookmarks and integrations.
-await emit('src/kml.js', "export * from './lib/kml.js'\n")
-await emit('src/map.js', "export * from './map/map.js'\n")
-await build({ ...options, entryPoints: ['vendor/leaflet.css'], outdir: destination + '/vendor' })
+await emit('src/kml.js', "export * from './lib/kml.js" + assetQuery + "'\n")
+await emit('src/map.js', "export * from './map/map.js" + assetQuery + "'\n")
+await build({ ...options, entryPoints: [...entriesFor('.css'), 'vendor/leaflet.css'], outbase: '.', outdir: destination })
 
 const pages = locales.map(l => l.path)
 const assets = [
@@ -128,10 +142,20 @@ const assets = [
   ...pages.map(path => path + 'manifest.webmanifest'),
 ]
 const hash = createHash('sha256').update(await source('sw.js'))
+const pending = new Map()
 for (const file of [...pages, ...assets]) {
-  hash.update(file).update(await readFile(destination + file + (file.endsWith('/') ? 'index.html' : '')))
+  const path = destination + file + (file.endsWith('/') ? 'index.html' : '')
+  const bytes = await readFile(path)
+  hash.update(file).update(bytes)
+  if ((file.endsWith('/') || file.startsWith('/src/')) && bytes.includes(assetQuery)) {
+    pending.set(path, bytes.toString('utf8'))
+  }
 }
+const version = hash.digest('hex').slice(0, 16)
+const query = '?v=' + version
+for (const [path, text] of pending) await writeFile(path, text.replaceAll(assetQuery, query))
+const offlineAssets = assets.map(path => /\.(js|css)$/.test(path) ? path + query : path)
 await build({ ...options, entryPoints: ['src/sw.js'], outfile: destination + '/sw.js', define: {
-  CACHE_VERSION: json(hash.digest('hex').slice(0, 16)), APP_ASSETS: json(assets), APP_PAGES: json(pages),
+  CACHE_VERSION: json(version), APP_ASSETS: json(offlineAssets), APP_PAGES: json(pages),
 } })
 console.log('Built ' + pages.length + ' languages and AMP pages in ' + destination + '/')

@@ -315,7 +315,7 @@ $('.theme').onclick = () => {
 }
 
 if ('serviceWorker' in navigator && window.top === window) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {
+  navigator.serviceWorker.register('/sw.js' + ASSET_QUERY, { updateViaCache: 'none' }).catch(() => {
     console.warn('Offline access is unavailable.')
   })
 }

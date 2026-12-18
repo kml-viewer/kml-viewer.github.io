@@ -16,6 +16,12 @@ assert.equal(mapLanguage('zh').amap, 'zh_cn')
 assert.equal(mapLanguage('az').market, 'en-US')
 assert.equal(mapLanguage('nb').google, 'no')
 const variants = new Map(languages.map(code => [code, origin + (code === 'en' ? '' : code + '/')]))
+const query = (await read('index.html')).match(/src="\/src\/app\.js(\?v=[a-f0-9]{16})"/)?.[1]
+assert.ok(query, 'Missing application version')
+const worker = await read('sw.js')
+for (const path of ['src/app.js', 'src/styles.css', 'src/map/viewer.css', 'vendor/leaflet.css', 'vendor/leaflet.js', 'vendor/fflate.js']) {
+  assert.ok(worker.includes('/' + path + query), 'Missing offline URL for ' + path)
+}
 const sitemap = await read('sitemap.xml')
 const entries = [...sitemap.matchAll(/<url>([\s\S]+?)<\/url>/g)].map(m => m[1])
 assert.equal(entries.length, variants.size)
@@ -31,6 +37,9 @@ for (const [lang, url] of variants) {
   assert.match(locale.amap, /^(en|zh_cn)$/)
   const dir = url.slice(origin.length)
   const html = await read(dir + 'index.html')
+  const urls = [...html.matchAll(/(?:href|src)="(\/(?:src|vendor)\/[^"]+\.(?:js|css))([^"]*)"/g)]
+  assert.ok(urls.length >= 4, lang)
+  for (const [, path, search] of urls) assert.equal(search, query, lang + ' ' + path)
   const amp = await read(dir + 'amp/index.html')
   const manifest = JSON.parse(await read(dir + 'manifest.webmanifest'))
   const entry = entries.find(item => item.includes('<loc>' + url + '</loc>'))

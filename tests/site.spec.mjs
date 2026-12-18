@@ -73,7 +73,7 @@ test('sitemap and robots are readable at the exact submitted URLs', async ({ pag
 
 test('desktop and phone layouts keep map controls and sponsor placement accessible', async ({ page }) => {
   await page.goto('/')
-  const mapStyles = page.locator('link[href="/vendor/leaflet.css"], link[href="/src/map/viewer.css"]')
+  const mapStyles = page.locator('link[href^="/vendor/leaflet.css?v="], link[href^="/src/map/viewer.css?v="]')
   await expect(mapStyles).toHaveCount(0)
   await expect(page.locator('link[rel=preload][href="/assets/map.svg"]')).toHaveCount(1)
   await page.locator('#drop .privacy').click()
@@ -125,7 +125,7 @@ test('theme, FAQ and sponsorship contact work without a configured address', asy
 })
 
 test('configured banners use local images and the contact is assembled on demand', async ({ page }) => {
-  await page.route('**/src/sponsors.js', route => route.fulfill({
+  await page.route('**/src/sponsors.js?v=*', route => route.fulfill({
     contentType: 'text/javascript',
     body: `export const emailParts = ['sample', '@', 'example.org']
       export const banners = [
@@ -151,14 +151,31 @@ test.describe('offline viewer', () => {
     const server = createSiteServer().listen(0, '127.0.0.1')
     await once(server, 'listening')
     const origin = 'http://127.0.0.1:' + server.address().port
+    let query
     try {
       await page.goto(origin)
+      query = new URL(await page.locator('script[type=module]').getAttribute('src'), origin).search
+      expect(query).toMatch(/^\?v=[a-f0-9]{16}$/)
       await page.evaluate(async () => {
         await navigator.serviceWorker.ready
         if (!navigator.serviceWorker.controller) {
           await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }))
         }
       })
+      // Stale HTML must not hide a new release, and an unknown asset version
+      // must reach the network instead of returning this worker's cached JS.
+      const requests = []
+      server.on('request', request => requests.push(request.url))
+      const online = await page.evaluate(async () => {
+        const cache = await caches.open((await caches.keys())[0])
+        await cache.put('/tr/', new Response('stale'))
+        const html = await (await fetch('/tr/?private=1')).text()
+        await fetch('/src/app.js?v=other-release')
+        return html
+      })
+      expect(online).toContain('/src/app.js' + query)
+      expect(requests).toContain('/tr/')
+      expect(requests).toContain('/src/app.js?v=other-release')
     } finally {
       // Also close speculative browser sockets that have sent no request.
       await new Promise(resolve => {
@@ -171,7 +188,7 @@ test.describe('offline viewer', () => {
       // Playwright's Firefox 99 and 107 serve controlled fetches but bypass the
       // worker for new navigations. Verify the shell and lazy imports in-tab.
       const shell = await page.evaluate(async () => (await fetch('/?offline')).text())
-      expect(shell).toContain('src="/src/app.js"')
+      expect(shell).toContain('src="/src/app.js' + query + '"')
       await page.locator('#drop .privacy').click()
       await page.locator('#preference').selectOption('none')
       await page.locator('#privacy .primary').click()
@@ -198,8 +215,11 @@ test.describe('offline viewer', () => {
       return (await cache.keys()).map(request => request.url)
     })
     expect(urls.length).toBeGreaterThan(10)
+    expect(urls).toContain(origin + '/src/app.js' + query)
     for (const url of urls) {
-      expect(new URL(url).origin).toBe(origin)
+      const asset = new URL(url)
+      expect(asset.origin).toBe(origin)
+      expect(asset.search).toBe(/\.(css|js)$/.test(asset.pathname) ? query : '')
       expect(url).not.toContain('offline.kmz')
     }
   })
